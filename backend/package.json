@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node dist/server.js",
-    "build": "tsup",
+    "build": "tsup src/server.ts",
     "dev": "tsx watch src/server.ts",
     "migrate": "prisma migrate dev",
     "generate": "prisma generate",
@@ -55,6 +55,7 @@
     "@types/multer": "^2.2.0",
     "@types/node": "^26.1.1",
     "@types/nodemailer": "^8.0.1",
-    "@types/pg": "^8.20.0"
+    "@types/pg": "^8.20.0",
+    "tsup": "^8.5.1"
   }
 }

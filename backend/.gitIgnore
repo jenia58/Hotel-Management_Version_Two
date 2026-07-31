@@ -47,9 +47,7 @@ CLAUDE.md
 
 .vercel
 
-
-# Ai
-context 
 .agents
 skills-lock.json
-.AGENTS.md
+AGENTS.md
+context

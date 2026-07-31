@@ -1,0 +1,26 @@
+model EmailLog {
+  id        String  @id @default(cuid())
+  userId    String?
+  bookingId String?
+
+  template  EmailTemplate
+  recipient String
+  subject   String
+
+  status            EmailStatus @default(PENDING)
+  providerMessageId String?     @unique
+  failureReason     String?     @db.Text
+  attemptCount      Int         @default(0)
+  sentAt            DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([bookingId, createdAt])
+  @@index([status, createdAt])
+  @@map("email_log")
+}

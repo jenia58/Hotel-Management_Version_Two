@@ -1,0 +1,26 @@
+model Cancellation {
+  id        String @id @default(cuid())
+  bookingId String @unique
+
+  cancelledBy       CancellationActor
+  cancelledByUserId String?
+  reason            String            @db.Text
+  cancellationTime  DateTime          @default(now())
+
+  eligibleForRefund Boolean @default(false)
+  refundPercentage  Decimal @default(0.00) @db.Decimal(5, 2)
+  serviceFee        Decimal @default(0.00) @db.Decimal(12, 2)
+  refundAmount      Decimal @default(0.00) @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking         Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  cancelledByUser User?   @relation("CancellationActorUser", fields: [cancelledByUserId], references: [id], onDelete: SetNull)
+
+  refund Refund?
+
+  @@index([cancelledByUserId, createdAt])
+  @@index([cancellationTime])
+  @@map("cancellation")
+}

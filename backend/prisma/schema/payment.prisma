@@ -1,0 +1,35 @@
+model Payment {
+  id        String @id @default(cuid())
+  bookingId String
+  userId    String
+
+  gateway          PaymentGateway
+  transactionId    String?        @unique
+  gatewayPaymentId String?        @unique
+  idempotencyKey   String?        @unique
+
+  amount      Decimal       @db.Decimal(12, 2)
+  currency    String        @db.VarChar(3)
+  paymentType PaymentType
+  status      PaymentStatus @default(PENDING)
+
+  failureReason String?   @db.Text
+  paidAt        DateTime?
+  failedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  refunds Refund[] @relation("OriginalPaymentRefunds")
+
+  gatewayEvents PaymentGatewayEvent[]
+
+  @@index([bookingId, status])
+  @@index([userId, createdAt])
+  @@index([gateway, gatewayPaymentId])
+  @@index([paymentType, status])
+  @@map("payment")
+}

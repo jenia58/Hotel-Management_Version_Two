@@ -54,7 +54,15 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Account: 'Account',
-  Verification: 'Verification'
+  Verification: 'Verification',
+  Booking: 'Booking',
+  Cancellation: 'Cancellation',
+  EmailLog: 'EmailLog',
+  PaymentGatewayEvent: 'PaymentGatewayEvent',
+  Payment: 'Payment',
+  PhoneOtpChallenge: 'PhoneOtpChallenge',
+  Refund: 'Refund',
+  Room: 'Room'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -79,6 +87,13 @@ export const UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  role: 'role',
+  status: 'status',
+  phoneNumber: 'phoneNumber',
+  phoneNumberVerified: 'phoneNumberVerified',
+  nidHolderName: 'nidHolderName',
+  nidNumberEncrypted: 'nidNumberEncrypted',
+  nidFingerprint: 'nidFingerprint',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -129,6 +144,164 @@ export const VerificationScalarFieldEnum = {
 } as const
 
 export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+
+
+export const BookingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roomId: 'roomId',
+  checkIn: 'checkIn',
+  checkOut: 'checkOut',
+  numberOfGuests: 'numberOfGuests',
+  numberOfNights: 'numberOfNights',
+  totalAmount: 'totalAmount',
+  depositAmount: 'depositAmount',
+  remainingAmount: 'remainingAmount',
+  currency: 'currency',
+  bookingStatus: 'bookingStatus',
+  paymentStatus: 'paymentStatus',
+  adminApprovedBy: 'adminApprovedBy',
+  approvedAt: 'approvedAt',
+  checkedInAt: 'checkedInAt',
+  completedAt: 'completedAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const CancellationScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  cancelledBy: 'cancelledBy',
+  cancelledByUserId: 'cancelledByUserId',
+  reason: 'reason',
+  cancellationTime: 'cancellationTime',
+  eligibleForRefund: 'eligibleForRefund',
+  refundPercentage: 'refundPercentage',
+  serviceFee: 'serviceFee',
+  refundAmount: 'refundAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CancellationScalarFieldEnum = (typeof CancellationScalarFieldEnum)[keyof typeof CancellationScalarFieldEnum]
+
+
+export const EmailLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  bookingId: 'bookingId',
+  template: 'template',
+  recipient: 'recipient',
+  subject: 'subject',
+  status: 'status',
+  providerMessageId: 'providerMessageId',
+  failureReason: 'failureReason',
+  attemptCount: 'attemptCount',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailLogScalarFieldEnum = (typeof EmailLogScalarFieldEnum)[keyof typeof EmailLogScalarFieldEnum]
+
+
+export const PaymentGatewayEventScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  gateway: 'gateway',
+  externalEventId: 'externalEventId',
+  eventType: 'eventType',
+  status: 'status',
+  failureReason: 'failureReason',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentGatewayEventScalarFieldEnum = (typeof PaymentGatewayEventScalarFieldEnum)[keyof typeof PaymentGatewayEventScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  userId: 'userId',
+  gateway: 'gateway',
+  transactionId: 'transactionId',
+  gatewayPaymentId: 'gatewayPaymentId',
+  idempotencyKey: 'idempotencyKey',
+  amount: 'amount',
+  currency: 'currency',
+  paymentType: 'paymentType',
+  status: 'status',
+  failureReason: 'failureReason',
+  paidAt: 'paidAt',
+  failedAt: 'failedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const PhoneOtpChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  phoneNumber: 'phoneNumber',
+  otpHash: 'otpHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  attemptCount: 'attemptCount',
+  maxAttempts: 'maxAttempts',
+  resendAvailableAt: 'resendAvailableAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PhoneOtpChallengeScalarFieldEnum = (typeof PhoneOtpChallengeScalarFieldEnum)[keyof typeof PhoneOtpChallengeScalarFieldEnum]
+
+
+export const RefundScalarFieldEnum = {
+  id: 'id',
+  cancellationId: 'cancellationId',
+  bookingId: 'bookingId',
+  paymentId: 'paymentId',
+  gatewayRefundId: 'gatewayRefundId',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  failureReason: 'failureReason',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RefundScalarFieldEnum = (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum]
+
+
+export const RoomScalarFieldEnum = {
+  id: 'id',
+  roomNumber: 'roomNumber',
+  name: 'name',
+  type: 'type',
+  description: 'description',
+  pricePerNight: 'pricePerNight',
+  currency: 'currency',
+  capacity: 'capacity',
+  beds: 'beds',
+  amenities: 'amenities',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  status: 'status',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoomScalarFieldEnum = (typeof RoomScalarFieldEnum)[keyof typeof RoomScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,0 +1,43 @@
+model Booking {
+  id     String @id @default(cuid())
+  userId String
+  roomId String
+
+  checkIn        DateTime @db.Timestamptz(3)
+  checkOut       DateTime @db.Timestamptz(3)
+  numberOfGuests Int
+  numberOfNights Int
+
+  totalAmount     Decimal @db.Decimal(12, 2)
+  depositAmount   Decimal @default(20.00) @db.Decimal(12, 2)
+  remainingAmount Decimal @db.Decimal(12, 2)
+  currency        String  @db.VarChar(3)
+
+  bookingStatus BookingStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(PENDING)
+
+  adminApprovedBy String?
+  approvedAt      DateTime?
+  checkedInAt     DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User  @relation("CustomerBookings", fields: [userId], references: [id], onDelete: Restrict)
+  room       Room  @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("BookingApprover", fields: [adminApprovedBy], references: [id], onDelete: SetNull)
+
+  payments     Payment[]
+  cancellation Cancellation?
+  refunds      Refund[]
+  emailLogs    EmailLog[]
+
+  @@index([roomId, checkIn, checkOut, bookingStatus])
+  @@index([userId, createdAt])
+  @@index([bookingStatus, createdAt])
+  @@index([paymentStatus, createdAt])
+  @@index([adminApprovedBy, approvedAt])
+  @@map("booking")
+}
