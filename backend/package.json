@@ -5,8 +5,17 @@
   "main": "index.js",
   "scripts": {
     "start": "node dist/server.js",
-    "build": "tsup src/server.ts",
+    "build": "tsc -p tsconfig.build.json --noEmit && tsup --config tsup.config.ts",
     "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:auth": "vitest run --config vitest.auth.config.ts",
+    "test:otp": "vitest run --config vitest.otp.config.ts",
+    "test:nid": "vitest run --config vitest.nid.config.ts",
+    "test:db": "vitest run tests/database",
+    "verify:static": "tsx scripts/verify-static.ts",
+    "verify": "tsx scripts/verify.ts",
+    "preflight:schema-hardening": "tsx scripts/preflight-harden-schema.ts",
     "migrate": "prisma migrate dev",
     "generate": "prisma generate",
     "studio": "prisma studio",
@@ -56,6 +65,9 @@
     "@types/node": "^26.1.1",
     "@types/nodemailer": "^8.0.1",
     "@types/pg": "^8.20.0",
-    "tsup": "^8.5.1"
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.2.2",
+    "tsup": "^8.5.1",
+    "vitest": "^3.2.4"
   }
 }

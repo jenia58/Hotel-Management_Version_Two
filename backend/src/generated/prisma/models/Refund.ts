@@ -297,11 +297,12 @@ export type RefundOrderByWithRelationInput = {
 
 export type RefundWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  cancellationId?: string
   gatewayRefundId?: string
+  cancellationId_paymentId?: Prisma.RefundCancellationIdPaymentIdCompoundUniqueInput
   AND?: Prisma.RefundWhereInput | Prisma.RefundWhereInput[]
   OR?: Prisma.RefundWhereInput[]
   NOT?: Prisma.RefundWhereInput | Prisma.RefundWhereInput[]
+  cancellationId?: Prisma.StringFilter<"Refund"> | string
   bookingId?: Prisma.StringFilter<"Refund"> | string
   paymentId?: Prisma.StringFilter<"Refund"> | string
   amount?: Prisma.DecimalFilter<"Refund"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -314,7 +315,7 @@ export type RefundWhereUniqueInput = Prisma.AtLeast<{
   cancellation?: Prisma.XOR<Prisma.CancellationScalarRelationFilter, Prisma.CancellationWhereInput>
   booking?: Prisma.XOR<Prisma.BookingScalarRelationFilter, Prisma.BookingWhereInput>
   payment?: Prisma.XOR<Prisma.PaymentScalarRelationFilter, Prisma.PaymentWhereInput>
-}, "id" | "cancellationId" | "gatewayRefundId">
+}, "id" | "gatewayRefundId" | "cancellationId_paymentId">
 
 export type RefundOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -364,7 +365,7 @@ export type RefundCreateInput = {
   processedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundInput
+  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundsInput
   booking: Prisma.BookingCreateNestedOneWithoutRefundsInput
   payment: Prisma.PaymentCreateNestedOneWithoutRefundsInput
 }
@@ -394,7 +395,7 @@ export type RefundUpdateInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundNestedInput
+  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundsNestedInput
   booking?: Prisma.BookingUpdateOneRequiredWithoutRefundsNestedInput
   payment?: Prisma.PaymentUpdateOneRequiredWithoutRefundsNestedInput
 }
@@ -466,9 +467,9 @@ export type RefundOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type RefundNullableScalarRelationFilter = {
-  is?: Prisma.RefundWhereInput | null
-  isNot?: Prisma.RefundWhereInput | null
+export type RefundCancellationIdPaymentIdCompoundUniqueInput = {
+  cancellationId: string
+  paymentId: string
 }
 
 export type RefundCountOrderByAggregateInput = {
@@ -566,36 +567,46 @@ export type RefundUncheckedUpdateManyWithoutBookingNestedInput = {
   deleteMany?: Prisma.RefundScalarWhereInput | Prisma.RefundScalarWhereInput[]
 }
 
-export type RefundCreateNestedOneWithoutCancellationInput = {
-  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
-  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput
-  connect?: Prisma.RefundWhereUniqueInput
+export type RefundCreateNestedManyWithoutCancellationInput = {
+  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput> | Prisma.RefundCreateWithoutCancellationInput[] | Prisma.RefundUncheckedCreateWithoutCancellationInput[]
+  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput | Prisma.RefundCreateOrConnectWithoutCancellationInput[]
+  createMany?: Prisma.RefundCreateManyCancellationInputEnvelope
+  connect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
 }
 
-export type RefundUncheckedCreateNestedOneWithoutCancellationInput = {
-  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
-  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput
-  connect?: Prisma.RefundWhereUniqueInput
+export type RefundUncheckedCreateNestedManyWithoutCancellationInput = {
+  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput> | Prisma.RefundCreateWithoutCancellationInput[] | Prisma.RefundUncheckedCreateWithoutCancellationInput[]
+  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput | Prisma.RefundCreateOrConnectWithoutCancellationInput[]
+  createMany?: Prisma.RefundCreateManyCancellationInputEnvelope
+  connect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
 }
 
-export type RefundUpdateOneWithoutCancellationNestedInput = {
-  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
-  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput
-  upsert?: Prisma.RefundUpsertWithoutCancellationInput
-  disconnect?: Prisma.RefundWhereInput | boolean
-  delete?: Prisma.RefundWhereInput | boolean
-  connect?: Prisma.RefundWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RefundUpdateToOneWithWhereWithoutCancellationInput, Prisma.RefundUpdateWithoutCancellationInput>, Prisma.RefundUncheckedUpdateWithoutCancellationInput>
+export type RefundUpdateManyWithoutCancellationNestedInput = {
+  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput> | Prisma.RefundCreateWithoutCancellationInput[] | Prisma.RefundUncheckedCreateWithoutCancellationInput[]
+  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput | Prisma.RefundCreateOrConnectWithoutCancellationInput[]
+  upsert?: Prisma.RefundUpsertWithWhereUniqueWithoutCancellationInput | Prisma.RefundUpsertWithWhereUniqueWithoutCancellationInput[]
+  createMany?: Prisma.RefundCreateManyCancellationInputEnvelope
+  set?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  disconnect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  delete?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  connect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  update?: Prisma.RefundUpdateWithWhereUniqueWithoutCancellationInput | Prisma.RefundUpdateWithWhereUniqueWithoutCancellationInput[]
+  updateMany?: Prisma.RefundUpdateManyWithWhereWithoutCancellationInput | Prisma.RefundUpdateManyWithWhereWithoutCancellationInput[]
+  deleteMany?: Prisma.RefundScalarWhereInput | Prisma.RefundScalarWhereInput[]
 }
 
-export type RefundUncheckedUpdateOneWithoutCancellationNestedInput = {
-  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
-  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput
-  upsert?: Prisma.RefundUpsertWithoutCancellationInput
-  disconnect?: Prisma.RefundWhereInput | boolean
-  delete?: Prisma.RefundWhereInput | boolean
-  connect?: Prisma.RefundWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RefundUpdateToOneWithWhereWithoutCancellationInput, Prisma.RefundUpdateWithoutCancellationInput>, Prisma.RefundUncheckedUpdateWithoutCancellationInput>
+export type RefundUncheckedUpdateManyWithoutCancellationNestedInput = {
+  create?: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput> | Prisma.RefundCreateWithoutCancellationInput[] | Prisma.RefundUncheckedCreateWithoutCancellationInput[]
+  connectOrCreate?: Prisma.RefundCreateOrConnectWithoutCancellationInput | Prisma.RefundCreateOrConnectWithoutCancellationInput[]
+  upsert?: Prisma.RefundUpsertWithWhereUniqueWithoutCancellationInput | Prisma.RefundUpsertWithWhereUniqueWithoutCancellationInput[]
+  createMany?: Prisma.RefundCreateManyCancellationInputEnvelope
+  set?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  disconnect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  delete?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  connect?: Prisma.RefundWhereUniqueInput | Prisma.RefundWhereUniqueInput[]
+  update?: Prisma.RefundUpdateWithWhereUniqueWithoutCancellationInput | Prisma.RefundUpdateWithWhereUniqueWithoutCancellationInput[]
+  updateMany?: Prisma.RefundUpdateManyWithWhereWithoutCancellationInput | Prisma.RefundUpdateManyWithWhereWithoutCancellationInput[]
+  deleteMany?: Prisma.RefundScalarWhereInput | Prisma.RefundScalarWhereInput[]
 }
 
 export type RefundCreateNestedManyWithoutPaymentInput = {
@@ -654,7 +665,7 @@ export type RefundCreateWithoutBookingInput = {
   processedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundInput
+  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundsInput
   payment: Prisma.PaymentCreateNestedOneWithoutRefundsInput
 }
 
@@ -749,43 +760,25 @@ export type RefundCreateOrConnectWithoutCancellationInput = {
   create: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
 }
 
-export type RefundUpsertWithoutCancellationInput = {
-  update: Prisma.XOR<Prisma.RefundUpdateWithoutCancellationInput, Prisma.RefundUncheckedUpdateWithoutCancellationInput>
-  create: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
-  where?: Prisma.RefundWhereInput
+export type RefundCreateManyCancellationInputEnvelope = {
+  data: Prisma.RefundCreateManyCancellationInput | Prisma.RefundCreateManyCancellationInput[]
+  skipDuplicates?: boolean
 }
 
-export type RefundUpdateToOneWithWhereWithoutCancellationInput = {
-  where?: Prisma.RefundWhereInput
+export type RefundUpsertWithWhereUniqueWithoutCancellationInput = {
+  where: Prisma.RefundWhereUniqueInput
+  update: Prisma.XOR<Prisma.RefundUpdateWithoutCancellationInput, Prisma.RefundUncheckedUpdateWithoutCancellationInput>
+  create: Prisma.XOR<Prisma.RefundCreateWithoutCancellationInput, Prisma.RefundUncheckedCreateWithoutCancellationInput>
+}
+
+export type RefundUpdateWithWhereUniqueWithoutCancellationInput = {
+  where: Prisma.RefundWhereUniqueInput
   data: Prisma.XOR<Prisma.RefundUpdateWithoutCancellationInput, Prisma.RefundUncheckedUpdateWithoutCancellationInput>
 }
 
-export type RefundUpdateWithoutCancellationInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumRefundStatusFieldUpdateOperationsInput | $Enums.RefundStatus
-  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  booking?: Prisma.BookingUpdateOneRequiredWithoutRefundsNestedInput
-  payment?: Prisma.PaymentUpdateOneRequiredWithoutRefundsNestedInput
-}
-
-export type RefundUncheckedUpdateWithoutCancellationInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  bookingId?: Prisma.StringFieldUpdateOperationsInput | string
-  paymentId?: Prisma.StringFieldUpdateOperationsInput | string
-  gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumRefundStatusFieldUpdateOperationsInput | $Enums.RefundStatus
-  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type RefundUpdateManyWithWhereWithoutCancellationInput = {
+  where: Prisma.RefundScalarWhereInput
+  data: Prisma.XOR<Prisma.RefundUpdateManyMutationInput, Prisma.RefundUncheckedUpdateManyWithoutCancellationInput>
 }
 
 export type RefundCreateWithoutPaymentInput = {
@@ -798,7 +791,7 @@ export type RefundCreateWithoutPaymentInput = {
   processedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundInput
+  cancellation: Prisma.CancellationCreateNestedOneWithoutRefundsInput
   booking: Prisma.BookingCreateNestedOneWithoutRefundsInput
 }
 
@@ -866,7 +859,7 @@ export type RefundUpdateWithoutBookingInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundNestedInput
+  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundsNestedInput
   payment?: Prisma.PaymentUpdateOneRequiredWithoutRefundsNestedInput
 }
 
@@ -887,6 +880,62 @@ export type RefundUncheckedUpdateWithoutBookingInput = {
 export type RefundUncheckedUpdateManyWithoutBookingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cancellationId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentId?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumRefundStatusFieldUpdateOperationsInput | $Enums.RefundStatus
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RefundCreateManyCancellationInput = {
+  id?: string
+  bookingId: string
+  paymentId: string
+  gatewayRefundId?: string | null
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  status?: $Enums.RefundStatus
+  failureReason?: string | null
+  processedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RefundUpdateWithoutCancellationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumRefundStatusFieldUpdateOperationsInput | $Enums.RefundStatus
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  booking?: Prisma.BookingUpdateOneRequiredWithoutRefundsNestedInput
+  payment?: Prisma.PaymentUpdateOneRequiredWithoutRefundsNestedInput
+}
+
+export type RefundUncheckedUpdateWithoutCancellationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentId?: Prisma.StringFieldUpdateOperationsInput | string
+  gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumRefundStatusFieldUpdateOperationsInput | $Enums.RefundStatus
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RefundUncheckedUpdateManyWithoutCancellationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   paymentId?: Prisma.StringFieldUpdateOperationsInput | string
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -922,7 +971,7 @@ export type RefundUpdateWithoutPaymentInput = {
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundNestedInput
+  cancellation?: Prisma.CancellationUpdateOneRequiredWithoutRefundsNestedInput
   booking?: Prisma.BookingUpdateOneRequiredWithoutRefundsNestedInput
 }
 

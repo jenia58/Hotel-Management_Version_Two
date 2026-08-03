@@ -335,15 +335,17 @@ export type PaymentOrderByWithRelationInput = {
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  transactionId?: string
-  gatewayPaymentId?: string
   idempotencyKey?: string
+  gateway_transactionId?: Prisma.PaymentGatewayTransactionIdCompoundUniqueInput
+  gateway_gatewayPaymentId?: Prisma.PaymentGatewayGatewayPaymentIdCompoundUniqueInput
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   bookingId?: Prisma.StringFilter<"Payment"> | string
   userId?: Prisma.StringFilter<"Payment"> | string
   gateway?: Prisma.EnumPaymentGatewayFilter<"Payment"> | $Enums.PaymentGateway
+  transactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  gatewayPaymentId?: Prisma.StringNullableFilter<"Payment"> | string | null
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Payment"> | string
   paymentType?: Prisma.EnumPaymentTypeFilter<"Payment"> | $Enums.PaymentType
@@ -357,7 +359,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   refunds?: Prisma.RefundListRelationFilter
   gatewayEvents?: Prisma.PaymentGatewayEventListRelationFilter
-}, "id" | "transactionId" | "gatewayPaymentId" | "idempotencyKey">
+}, "id" | "idempotencyKey" | "gateway_transactionId" | "gateway_gatewayPaymentId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -557,6 +559,16 @@ export type PaymentOrderByRelationAggregateInput = {
 export type PaymentNullableScalarRelationFilter = {
   is?: Prisma.PaymentWhereInput | null
   isNot?: Prisma.PaymentWhereInput | null
+}
+
+export type PaymentGatewayTransactionIdCompoundUniqueInput = {
+  gateway: $Enums.PaymentGateway
+  transactionId: string
+}
+
+export type PaymentGatewayGatewayPaymentIdCompoundUniqueInput = {
+  gateway: $Enums.PaymentGateway
+  gatewayPaymentId: string
 }
 
 export type PaymentCountOrderByAggregateInput = {

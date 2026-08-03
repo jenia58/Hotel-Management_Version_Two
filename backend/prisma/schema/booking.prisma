@@ -17,13 +17,13 @@ model Booking {
   paymentStatus PaymentStatus @default(PENDING)
 
   adminApprovedBy String?
-  approvedAt      DateTime?
-  checkedInAt     DateTime?
-  completedAt     DateTime?
-  cancelledAt     DateTime?
+  approvedAt      DateTime? @db.Timestamptz(3)
+  checkedInAt     DateTime? @db.Timestamptz(3)
+  completedAt     DateTime? @db.Timestamptz(3)
+  cancelledAt     DateTime? @db.Timestamptz(3)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   user       User  @relation("CustomerBookings", fields: [userId], references: [id], onDelete: Restrict)
   room       Room  @relation(fields: [roomId], references: [id], onDelete: Restrict)

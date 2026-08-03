@@ -282,7 +282,7 @@ export type CancellationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Cancellation"> | Date | string
   booking?: Prisma.XOR<Prisma.BookingScalarRelationFilter, Prisma.BookingWhereInput>
   cancelledByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  refund?: Prisma.XOR<Prisma.RefundNullableScalarRelationFilter, Prisma.RefundWhereInput> | null
+  refunds?: Prisma.RefundListRelationFilter
 }
 
 export type CancellationOrderByWithRelationInput = {
@@ -300,7 +300,7 @@ export type CancellationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   booking?: Prisma.BookingOrderByWithRelationInput
   cancelledByUser?: Prisma.UserOrderByWithRelationInput
-  refund?: Prisma.RefundOrderByWithRelationInput
+  refunds?: Prisma.RefundOrderByRelationAggregateInput
 }
 
 export type CancellationWhereUniqueInput = Prisma.AtLeast<{
@@ -321,7 +321,7 @@ export type CancellationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Cancellation"> | Date | string
   booking?: Prisma.XOR<Prisma.BookingScalarRelationFilter, Prisma.BookingWhereInput>
   cancelledByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  refund?: Prisma.XOR<Prisma.RefundNullableScalarRelationFilter, Prisma.RefundWhereInput> | null
+  refunds?: Prisma.RefundListRelationFilter
 }, "id" | "bookingId">
 
 export type CancellationOrderByWithAggregationInput = {
@@ -375,7 +375,7 @@ export type CancellationCreateInput = {
   updatedAt?: Date | string
   booking: Prisma.BookingCreateNestedOneWithoutCancellationInput
   cancelledByUser?: Prisma.UserCreateNestedOneWithoutCancellationsInput
-  refund?: Prisma.RefundCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationUncheckedCreateInput = {
@@ -391,7 +391,7 @@ export type CancellationUncheckedCreateInput = {
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  refund?: Prisma.RefundUncheckedCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationUpdateInput = {
@@ -407,7 +407,7 @@ export type CancellationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   booking?: Prisma.BookingUpdateOneRequiredWithoutCancellationNestedInput
   cancelledByUser?: Prisma.UserUpdateOneWithoutCancellationsNestedInput
-  refund?: Prisma.RefundUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutCancellationNestedInput
 }
 
 export type CancellationUncheckedUpdateInput = {
@@ -423,7 +423,7 @@ export type CancellationUncheckedUpdateInput = {
   refundAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  refund?: Prisma.RefundUncheckedUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutCancellationNestedInput
 }
 
 export type CancellationCreateManyInput = {
@@ -624,18 +624,18 @@ export type EnumCancellationActorFieldUpdateOperationsInput = {
   set?: $Enums.CancellationActor
 }
 
-export type CancellationCreateNestedOneWithoutRefundInput = {
-  create?: Prisma.XOR<Prisma.CancellationCreateWithoutRefundInput, Prisma.CancellationUncheckedCreateWithoutRefundInput>
-  connectOrCreate?: Prisma.CancellationCreateOrConnectWithoutRefundInput
+export type CancellationCreateNestedOneWithoutRefundsInput = {
+  create?: Prisma.XOR<Prisma.CancellationCreateWithoutRefundsInput, Prisma.CancellationUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.CancellationCreateOrConnectWithoutRefundsInput
   connect?: Prisma.CancellationWhereUniqueInput
 }
 
-export type CancellationUpdateOneRequiredWithoutRefundNestedInput = {
-  create?: Prisma.XOR<Prisma.CancellationCreateWithoutRefundInput, Prisma.CancellationUncheckedCreateWithoutRefundInput>
-  connectOrCreate?: Prisma.CancellationCreateOrConnectWithoutRefundInput
-  upsert?: Prisma.CancellationUpsertWithoutRefundInput
+export type CancellationUpdateOneRequiredWithoutRefundsNestedInput = {
+  create?: Prisma.XOR<Prisma.CancellationCreateWithoutRefundsInput, Prisma.CancellationUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.CancellationCreateOrConnectWithoutRefundsInput
+  upsert?: Prisma.CancellationUpsertWithoutRefundsInput
   connect?: Prisma.CancellationWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.CancellationUpdateToOneWithWhereWithoutRefundInput, Prisma.CancellationUpdateWithoutRefundInput>, Prisma.CancellationUncheckedUpdateWithoutRefundInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CancellationUpdateToOneWithWhereWithoutRefundsInput, Prisma.CancellationUpdateWithoutRefundsInput>, Prisma.CancellationUncheckedUpdateWithoutRefundsInput>
 }
 
 export type CancellationCreateWithoutCancelledByUserInput = {
@@ -650,7 +650,7 @@ export type CancellationCreateWithoutCancelledByUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   booking: Prisma.BookingCreateNestedOneWithoutCancellationInput
-  refund?: Prisma.RefundCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationUncheckedCreateWithoutCancelledByUserInput = {
@@ -665,7 +665,7 @@ export type CancellationUncheckedCreateWithoutCancelledByUserInput = {
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  refund?: Prisma.RefundUncheckedCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationCreateOrConnectWithoutCancelledByUserInput = {
@@ -724,7 +724,7 @@ export type CancellationCreateWithoutBookingInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   cancelledByUser?: Prisma.UserCreateNestedOneWithoutCancellationsInput
-  refund?: Prisma.RefundCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationUncheckedCreateWithoutBookingInput = {
@@ -739,7 +739,7 @@ export type CancellationUncheckedCreateWithoutBookingInput = {
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  refund?: Prisma.RefundUncheckedCreateNestedOneWithoutCancellationInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutCancellationInput
 }
 
 export type CancellationCreateOrConnectWithoutBookingInput = {
@@ -770,7 +770,7 @@ export type CancellationUpdateWithoutBookingInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledByUser?: Prisma.UserUpdateOneWithoutCancellationsNestedInput
-  refund?: Prisma.RefundUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutCancellationNestedInput
 }
 
 export type CancellationUncheckedUpdateWithoutBookingInput = {
@@ -785,10 +785,10 @@ export type CancellationUncheckedUpdateWithoutBookingInput = {
   refundAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  refund?: Prisma.RefundUncheckedUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutCancellationNestedInput
 }
 
-export type CancellationCreateWithoutRefundInput = {
+export type CancellationCreateWithoutRefundsInput = {
   id?: string
   cancelledBy: $Enums.CancellationActor
   reason: string
@@ -803,7 +803,7 @@ export type CancellationCreateWithoutRefundInput = {
   cancelledByUser?: Prisma.UserCreateNestedOneWithoutCancellationsInput
 }
 
-export type CancellationUncheckedCreateWithoutRefundInput = {
+export type CancellationUncheckedCreateWithoutRefundsInput = {
   id?: string
   bookingId: string
   cancelledBy: $Enums.CancellationActor
@@ -818,23 +818,23 @@ export type CancellationUncheckedCreateWithoutRefundInput = {
   updatedAt?: Date | string
 }
 
-export type CancellationCreateOrConnectWithoutRefundInput = {
+export type CancellationCreateOrConnectWithoutRefundsInput = {
   where: Prisma.CancellationWhereUniqueInput
-  create: Prisma.XOR<Prisma.CancellationCreateWithoutRefundInput, Prisma.CancellationUncheckedCreateWithoutRefundInput>
+  create: Prisma.XOR<Prisma.CancellationCreateWithoutRefundsInput, Prisma.CancellationUncheckedCreateWithoutRefundsInput>
 }
 
-export type CancellationUpsertWithoutRefundInput = {
-  update: Prisma.XOR<Prisma.CancellationUpdateWithoutRefundInput, Prisma.CancellationUncheckedUpdateWithoutRefundInput>
-  create: Prisma.XOR<Prisma.CancellationCreateWithoutRefundInput, Prisma.CancellationUncheckedCreateWithoutRefundInput>
+export type CancellationUpsertWithoutRefundsInput = {
+  update: Prisma.XOR<Prisma.CancellationUpdateWithoutRefundsInput, Prisma.CancellationUncheckedUpdateWithoutRefundsInput>
+  create: Prisma.XOR<Prisma.CancellationCreateWithoutRefundsInput, Prisma.CancellationUncheckedCreateWithoutRefundsInput>
   where?: Prisma.CancellationWhereInput
 }
 
-export type CancellationUpdateToOneWithWhereWithoutRefundInput = {
+export type CancellationUpdateToOneWithWhereWithoutRefundsInput = {
   where?: Prisma.CancellationWhereInput
-  data: Prisma.XOR<Prisma.CancellationUpdateWithoutRefundInput, Prisma.CancellationUncheckedUpdateWithoutRefundInput>
+  data: Prisma.XOR<Prisma.CancellationUpdateWithoutRefundsInput, Prisma.CancellationUncheckedUpdateWithoutRefundsInput>
 }
 
-export type CancellationUpdateWithoutRefundInput = {
+export type CancellationUpdateWithoutRefundsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledBy?: Prisma.EnumCancellationActorFieldUpdateOperationsInput | $Enums.CancellationActor
   reason?: Prisma.StringFieldUpdateOperationsInput | string
@@ -849,7 +849,7 @@ export type CancellationUpdateWithoutRefundInput = {
   cancelledByUser?: Prisma.UserUpdateOneWithoutCancellationsNestedInput
 }
 
-export type CancellationUncheckedUpdateWithoutRefundInput = {
+export type CancellationUncheckedUpdateWithoutRefundsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledBy?: Prisma.EnumCancellationActorFieldUpdateOperationsInput | $Enums.CancellationActor
@@ -890,7 +890,7 @@ export type CancellationUpdateWithoutCancelledByUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   booking?: Prisma.BookingUpdateOneRequiredWithoutCancellationNestedInput
-  refund?: Prisma.RefundUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutCancellationNestedInput
 }
 
 export type CancellationUncheckedUpdateWithoutCancelledByUserInput = {
@@ -905,7 +905,7 @@ export type CancellationUncheckedUpdateWithoutCancelledByUserInput = {
   refundAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  refund?: Prisma.RefundUncheckedUpdateOneWithoutCancellationNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutCancellationNestedInput
 }
 
 export type CancellationUncheckedUpdateManyWithoutCancelledByUserInput = {
@@ -923,6 +923,35 @@ export type CancellationUncheckedUpdateManyWithoutCancelledByUserInput = {
 }
 
 
+/**
+ * Count Type CancellationCountOutputType
+ */
+
+export type CancellationCountOutputType = {
+  refunds: number
+}
+
+export type CancellationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  refunds?: boolean | CancellationCountOutputTypeCountRefundsArgs
+}
+
+/**
+ * CancellationCountOutputType without action
+ */
+export type CancellationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CancellationCountOutputType
+   */
+  select?: Prisma.CancellationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CancellationCountOutputType without action
+ */
+export type CancellationCountOutputTypeCountRefundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RefundWhereInput
+}
+
 
 export type CancellationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -939,7 +968,8 @@ export type CancellationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
   cancelledByUser?: boolean | Prisma.Cancellation$cancelledByUserArgs<ExtArgs>
-  refund?: boolean | Prisma.Cancellation$refundArgs<ExtArgs>
+  refunds?: boolean | Prisma.Cancellation$refundsArgs<ExtArgs>
+  _count?: boolean | Prisma.CancellationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cancellation"]>
 
 export type CancellationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -995,7 +1025,8 @@ export type CancellationOmit<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type CancellationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
   cancelledByUser?: boolean | Prisma.Cancellation$cancelledByUserArgs<ExtArgs>
-  refund?: boolean | Prisma.Cancellation$refundArgs<ExtArgs>
+  refunds?: boolean | Prisma.Cancellation$refundsArgs<ExtArgs>
+  _count?: boolean | Prisma.CancellationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CancellationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
@@ -1011,7 +1042,7 @@ export type $CancellationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     booking: Prisma.$BookingPayload<ExtArgs>
     cancelledByUser: Prisma.$UserPayload<ExtArgs> | null
-    refund: Prisma.$RefundPayload<ExtArgs> | null
+    refunds: Prisma.$RefundPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1422,7 +1453,7 @@ export interface Prisma__CancellationClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   booking<T extends Prisma.BookingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookingDefaultArgs<ExtArgs>>): Prisma.Prisma__BookingClient<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cancelledByUser<T extends Prisma.Cancellation$cancelledByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cancellation$cancelledByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  refund<T extends Prisma.Cancellation$refundArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cancellation$refundArgs<ExtArgs>>): Prisma.Prisma__RefundClient<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  refunds<T extends Prisma.Cancellation$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cancellation$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1884,9 +1915,9 @@ export type Cancellation$cancelledByUserArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
- * Cancellation.refund
+ * Cancellation.refunds
  */
-export type Cancellation$refundArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Cancellation$refundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Refund
    */
@@ -1900,6 +1931,11 @@ export type Cancellation$refundArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.RefundInclude<ExtArgs> | null
   where?: Prisma.RefundWhereInput
+  orderBy?: Prisma.RefundOrderByWithRelationInput | Prisma.RefundOrderByWithRelationInput[]
+  cursor?: Prisma.RefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[]
 }
 
 /**

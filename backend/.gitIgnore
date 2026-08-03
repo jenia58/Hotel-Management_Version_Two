@@ -46,6 +46,9 @@ CLAUDE.md
 .vscode
 
 .vercel
+dist
+/scripts
+/tests
 
 .agents
 skills-lock.json

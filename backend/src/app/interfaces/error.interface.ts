@@ -7,6 +7,7 @@ export interface TErrorResponse {
   statusCode?: number;
   success: boolean;
   message: string;
+  code?: string;
   errorSources: TErrorSources[];
   stack?: string;
   error?: unknown;

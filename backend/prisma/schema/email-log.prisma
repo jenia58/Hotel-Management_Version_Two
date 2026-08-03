@@ -11,10 +11,10 @@ model EmailLog {
   providerMessageId String?     @unique
   failureReason     String?     @db.Text
   attemptCount      Int         @default(0)
-  sentAt            DateTime?
+  sentAt            DateTime?   @db.Timestamptz(3)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)

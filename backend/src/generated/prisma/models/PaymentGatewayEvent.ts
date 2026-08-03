@@ -232,19 +232,20 @@ export type PaymentGatewayEventOrderByWithRelationInput = {
 
 export type PaymentGatewayEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  externalEventId?: string
+  gateway_externalEventId?: Prisma.PaymentGatewayEventGatewayExternalEventIdCompoundUniqueInput
   AND?: Prisma.PaymentGatewayEventWhereInput | Prisma.PaymentGatewayEventWhereInput[]
   OR?: Prisma.PaymentGatewayEventWhereInput[]
   NOT?: Prisma.PaymentGatewayEventWhereInput | Prisma.PaymentGatewayEventWhereInput[]
   paymentId?: Prisma.StringNullableFilter<"PaymentGatewayEvent"> | string | null
   gateway?: Prisma.EnumPaymentGatewayFilter<"PaymentGatewayEvent"> | $Enums.PaymentGateway
+  externalEventId?: Prisma.StringFilter<"PaymentGatewayEvent"> | string
   eventType?: Prisma.StringFilter<"PaymentGatewayEvent"> | string
   status?: Prisma.EnumWebhookEventStatusFilter<"PaymentGatewayEvent"> | $Enums.WebhookEventStatus
   failureReason?: Prisma.StringNullableFilter<"PaymentGatewayEvent"> | string | null
   processedAt?: Prisma.DateTimeNullableFilter<"PaymentGatewayEvent"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PaymentGatewayEvent"> | Date | string
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
-}, "id" | "externalEventId">
+}, "id" | "gateway_externalEventId">
 
 export type PaymentGatewayEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -357,6 +358,11 @@ export type PaymentGatewayEventUncheckedUpdateManyInput = {
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PaymentGatewayEventGatewayExternalEventIdCompoundUniqueInput = {
+  gateway: $Enums.PaymentGateway
+  externalEventId: string
 }
 
 export type PaymentGatewayEventCountOrderByAggregateInput = {

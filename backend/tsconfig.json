@@ -13,7 +13,13 @@
   },
   "include": [
     "src",
-    "prisma.config.ts"
+    "scripts",
+    "tests",
+    "prisma.config.ts",
+    "tsup.config.ts",
+    "vitest.auth.config.ts",
+    "vitest.otp.config.ts",
+    "vitest.nid.config.ts"
   ],
   "exclude": [
     "node_modules",

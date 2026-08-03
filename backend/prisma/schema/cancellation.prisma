@@ -5,20 +5,20 @@ model Cancellation {
   cancelledBy       CancellationActor
   cancelledByUserId String?
   reason            String            @db.Text
-  cancellationTime  DateTime          @default(now())
+  cancellationTime  DateTime          @default(now()) @db.Timestamptz(3)
 
   eligibleForRefund Boolean @default(false)
   refundPercentage  Decimal @default(0.00) @db.Decimal(5, 2)
   serviceFee        Decimal @default(0.00) @db.Decimal(12, 2)
   refundAmount      Decimal @default(0.00) @db.Decimal(12, 2)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   booking         Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   cancelledByUser User?   @relation("CancellationActorUser", fields: [cancelledByUserId], references: [id], onDelete: SetNull)
 
-  refund Refund?
+  refunds Refund[]
 
   @@index([cancelledByUserId, createdAt])
   @@index([cancellationTime])
