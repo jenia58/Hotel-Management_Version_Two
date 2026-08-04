@@ -1,7 +1,6 @@
 import { Prisma } from "../../../generated/prisma/client";
 import { getRefundEnv } from "../../config/integration-env";
 import { prisma } from "../../config/prisma";
-import { stripe } from "../../config/stripe";
 import { runSerializable } from "../../utils/run-serializable";
 import type { CancelBookingInput, CancelBookingResponse } from "./cancellation.interface";
 import { REFUND_POLICY } from "./cancellation.constant";
@@ -9,27 +8,8 @@ import {
   bookingNotCancellableError,
   bookingNotFoundError,
   cancellationCreationConflictError,
-  refundGatewayMismatchError,
 } from "./cancellation.error";
-
-// ─── Stripe Refund Status Mapping ────────────────────────────────────────────
-
-const mapStripeRefundStatus = (
-  stripeStatus: string,
-): "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "PENDING" => {
-  switch (stripeStatus) {
-    case "succeeded":
-      return "SUCCEEDED";
-    case "failed":
-      return "FAILED";
-    case "canceled":
-      return "CANCELLED";
-    case "pending":
-    case "requires_action":
-    default:
-      return "PROCESSING";
-  }
-};
+import { initializeStripeRefund } from "../refund/refund-stripe.service";
 
 // ─── Serializer ───────────────────────────────────────────────────────────────
 
@@ -69,63 +49,6 @@ const serializeCancellationResponse = (
     : null,
 });
 
-// ─── Stripe Refund Initializer (post-transaction) ────────────────────────────
-
-const initStripeRefund = async (
-  refund: {
-    id: string;
-    cancellationId: string;
-    bookingId: string;
-    paymentId: string;
-    amount: Prisma.Decimal;
-    status: string;
-    gatewayRefundId: string | null;
-  },
-  gatewayPaymentId: string,
-): Promise<void> => {
-  // Only proceed if local refund is still PENDING with no gateway ID attached
-  if (refund.status !== "PENDING" || refund.gatewayRefundId !== null) return;
-
-  const cents = refund.amount.mul(100).toDecimalPlaces(0).toNumber();
-
-  const stripeRefund = await stripe.refunds.create(
-    {
-      payment_intent: gatewayPaymentId,
-      amount: cents,
-      reason: "requested_by_customer",
-      metadata: {
-        refundId: refund.id,
-        cancellationId: refund.cancellationId,
-        bookingId: refund.bookingId,
-        paymentId: refund.paymentId,
-      },
-    },
-    { idempotencyKey: `stripe:refund:${refund.id}` },
-  );
-
-  const mappedStatus = mapStripeRefundStatus(stripeRefund.status ?? "pending");
-
-  const updated = await prisma.refund.updateMany({
-    where: {
-      id: refund.id,
-      OR: [{ gatewayRefundId: null }, { gatewayRefundId: stripeRefund.id }],
-    },
-    data: {
-      gatewayRefundId: stripeRefund.id,
-      status: mappedStatus,
-    },
-  });
-
-  if (updated.count === 0) {
-    const current = await prisma.refund.findUnique({
-      where: { id: refund.id },
-      select: { gatewayRefundId: true },
-    });
-    if (current?.gatewayRefundId !== stripeRefund.id) {
-      throw refundGatewayMismatchError();
-    }
-  }
-};
 
 // ─── Service Method ───────────────────────────────────────────────────────────
 
@@ -382,7 +305,11 @@ const cancelBooking = async (
     refund.gatewayRefundId === null &&
     paidPayment?.gatewayPaymentId
   ) {
-    await initStripeRefund(refund, paidPayment.gatewayPaymentId);
+    await initializeStripeRefund({
+      refundId: refund.id,
+      gatewayPaymentId: paidPayment.gatewayPaymentId,
+      reason: "requested_by_customer",
+    });
 
     // Re-fetch updated refund status for the response
     const refreshed = await prisma.refund.findUnique({

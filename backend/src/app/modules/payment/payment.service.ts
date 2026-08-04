@@ -463,6 +463,7 @@ const processStripeWebhookEvent = async (
               amount: true,
               currency: true,
               status: true,
+              gatewayPaymentId: true,
             },
           })
         : null;
@@ -478,6 +479,7 @@ const processStripeWebhookEvent = async (
         stripeRefund.currency.toUpperCase() === localRefund!.currency.toUpperCase() &&
         Boolean(payment) &&
         payment!.gateway === "STRIPE" &&
+        payment!.gatewayPaymentId === stripeRefund.payment_intent &&
         (payment!.status === "PAID" ||
           payment!.status === "PARTIALLY_REFUNDED" ||
           payment!.status === "REFUNDED");
@@ -501,19 +503,22 @@ const processStripeWebhookEvent = async (
       const eventTime = new Date(event.created * 1000);
       const processedAt = new Date();
       const mappedStatus = mapStripeRefundStatusForWebhook(stripeRefund.status ?? "pending");
+      const currentStatus = localRefund.status;
 
-      // Apply monotonic state: SUCCEEDED
+      // Apply monotonic state transitions
       if (mappedStatus === "SUCCEEDED") {
-        await tx.refund.update({
-          where: { id: localRefund.id },
-          data: {
-            status: "SUCCEEDED",
-            gatewayRefundId: stripeRefund.id,
-            processedAt: eventTime,
-          },
-        });
+        if (currentStatus !== "SUCCEEDED") {
+          await tx.refund.update({
+            where: { id: localRefund.id },
+            data: {
+              status: "SUCCEEDED",
+              gatewayRefundId: stripeRefund.id,
+              processedAt: eventTime,
+            },
+          });
+        }
 
-        // Recalculate cumulative refund for payment status
+        // Always recalculate cumulative refund to synchronize Payment/Booking status
         const aggregate = await tx.refund.aggregate({
           where: { paymentId: payment.id, status: "SUCCEEDED" },
           _sum: { amount: true },
@@ -532,29 +537,32 @@ const processStripeWebhookEvent = async (
           data: { paymentStatus },
         });
       } else if (mappedStatus === "FAILED" || mappedStatus === "CANCELLED") {
-        const failureReason = (
-          (stripeRefund as unknown as Record<string, unknown>).failure_reason as string | undefined
-        )?.slice(0, 255) ?? null;
+        if (currentStatus === "PENDING" || currentStatus === "PROCESSING") {
+          const failureReason = (
+            (stripeRefund as unknown as Record<string, unknown>).failure_reason as string | undefined
+          )?.slice(0, 255) ?? null;
 
-        await tx.refund.update({
-          where: { id: localRefund.id },
-          data: {
-            status: mappedStatus,
-            gatewayRefundId: stripeRefund.id,
-            processedAt: eventTime,
-            failureReason,
-          },
-        });
-        // Payment.status is intentionally left unchanged (stays PAID)
+          await tx.refund.update({
+            where: { id: localRefund.id },
+            data: {
+              status: mappedStatus,
+              gatewayRefundId: stripeRefund.id,
+              processedAt: eventTime,
+              failureReason,
+            },
+          });
+        }
       } else {
-        // PROCESSING — update gatewayRefundId if not yet set
-        await tx.refund.update({
-          where: { id: localRefund.id },
-          data: {
-            status: mappedStatus,
-            gatewayRefundId: stripeRefund.id,
-          },
-        });
+        // PROCESSING — only allowed from PENDING status
+        if (currentStatus === "PENDING") {
+          await tx.refund.update({
+            where: { id: localRefund.id },
+            data: {
+              status: mappedStatus,
+              gatewayRefundId: stripeRefund.id,
+            },
+          });
+        }
       }
 
       await tx.paymentGatewayEvent.update({
