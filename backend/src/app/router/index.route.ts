@@ -4,6 +4,7 @@ import phoneOtpRouter from "../modules/phone-otp/phone-otp.route";
 import identityRouter from "../modules/identity/identity.route";
 import adminRoomRouter from "../modules/room/room.admin.route";
 import publicRoomRouter from "../modules/room/room.public.route";
+import availabilityRouter from "../modules/availability/availability.route";
 
 type TModuleRoutes = {
   path: string;
@@ -16,6 +17,7 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/users", route: userRouter },
   { path: "/users/me/phone", route: phoneOtpRouter },
   { path: "/users/me/identity", route: identityRouter },
+  { path: "/rooms", route: availabilityRouter },
   { path: "/rooms", route: publicRoomRouter },
   { path: "/admin/rooms", route: adminRoomRouter },
 ];
