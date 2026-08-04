@@ -10,15 +10,10 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# generated output
+/dist/
+/coverage/
+/.release/
 
 # misc
 .DS_Store
@@ -30,11 +25,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# environment and secrets
+.env
+.env.*
+!.env.example
 
-# vercel
-.vercel
+# deployment
+/.vercel/
 
 # typescript
 *.tsbuildinfo
@@ -43,14 +40,10 @@ global-assets.d.ts
 AGENTS.md
 CLAUDE.md
 
-.vscode
+/.vscode/
+/.idea/
 
-.vercel
-dist
-/scripts
-/tests
-
-.agents
-skills-lock.json
-AGENTS.md
+# Ai
 context
+skills-lock.json
+.agents

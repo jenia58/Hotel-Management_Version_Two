@@ -6,11 +6,4 @@ export class UnavailableSmsProvider implements SmsProvider {
   }
 }
 
-export class InMemorySmsProvider implements SmsProvider {
-  readonly deliveries: Array<{ phoneNumber: string; code: string; expiresInSeconds: number }> = [];
-  async sendOtp(input: { phoneNumber: string; code: string; expiresInSeconds: number }): Promise<void> {
-    this.deliveries.push({ ...input });
-  }
-}
-
 export const createSmsProvider = (): SmsProvider => new UnavailableSmsProvider();
