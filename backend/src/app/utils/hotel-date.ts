@@ -77,6 +77,18 @@ export const differenceInHotelNights = (
   checkOut: HotelCalendarDate,
 ): number => checkOut.dayIndex - checkIn.dayIndex;
 
+export const formatHotelLocalDate = (
+  utcBoundary: Date,
+  timeZone: string,
+): string => {
+  const zoned = new TZDateMini(utcBoundary.getTime(), timeZone);
+  return [
+    zoned.getFullYear().toString().padStart(4, "0"),
+    String(zoned.getMonth() + 1).padStart(2, "0"),
+    String(zoned.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+
 export const getHotelToday = (
   timeZone: string,
   now: Date = new Date(),

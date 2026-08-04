@@ -1,11 +1,13 @@
 import { prisma } from "../../config/prisma";
+import { findInventoryConflict } from "../../utils/booking-inventory";
 import { roomNotFoundError } from "../room/room.error";
-import { INVENTORY_RESERVING_BOOKING_STATUSES } from "./availability.constant";
 import type {
   AvailabilityReason,
   AvailabilityResponse,
   NormalizedAvailabilityQuery,
 } from "./availability.interface";
+
+
 
 const createAvailabilityResult = (
   input: NormalizedAvailabilityQuery,
@@ -51,15 +53,12 @@ const checkAvailability = async (
     );
   }
 
-  const conflictingBooking = await prisma.booking.findFirst({
-    where: {
-      roomId,
-      bookingStatus: { in: [...INVENTORY_RESERVING_BOOKING_STATUSES] },
-      checkIn: { lt: input.checkOutInstant },
-      checkOut: { gt: input.checkInInstant },
-    },
-    select: { id: true },
+  const conflictingBooking = await findInventoryConflict(prisma, {
+    roomId,
+    checkIn: input.checkInInstant,
+    checkOut: input.checkOutInstant,
   });
+
 
   return createAvailabilityResult(
     input,

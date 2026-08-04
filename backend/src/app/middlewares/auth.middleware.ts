@@ -3,7 +3,13 @@ import type { RequestHandler } from "express";
 import status from "http-status";
 import type { UserRole } from "../../generated/prisma/enums";
 import { prisma } from "../config/prisma";
-import AppError from "../errors/AppError";
+import {
+  activeAccountRequiredError,
+  authenticationRequiredError,
+  identityConfigurationRequiredError,
+  insufficientPermissionsError,
+  phoneVerificationRequiredError,
+} from "../errors/auth.error";
 import { auth } from "../lib/auth";
 import { catchAsync } from "../utils/catchAsync";
 
@@ -13,29 +19,47 @@ export const requireAuth: RequestHandler = catchAsync(async (req, _res, next) =>
   });
 
   if (!session?.user?.id) {
-    throw new AppError(status.UNAUTHORIZED, "Authentication required");
+    throw authenticationRequiredError();
   }
 
   const currentUser = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, status: true, phoneNumberVerified: true },
+    select: {
+      id: true,
+      role: true,
+      status: true,
+      phoneNumberVerified: true,
+      nidHolderName: true,
+      nidNumberEncrypted: true,
+      nidFingerprint: true,
+    },
   });
 
   if (!currentUser) {
-    throw new AppError(status.UNAUTHORIZED, "Session is no longer valid");
+    throw authenticationRequiredError();
   }
 
   req.authSession = session;
-  req.currentUser = currentUser;
+  req.currentUser = {
+    id: currentUser.id,
+    role: currentUser.role,
+    status: currentUser.status,
+    phoneNumberVerified: currentUser.phoneNumberVerified,
+    identityConfigured: Boolean(
+      currentUser.nidHolderName &&
+        currentUser.nidNumberEncrypted &&
+        currentUser.nidFingerprint,
+    ),
+  };
   next();
 });
 
 export const requireActiveUser: RequestHandler = (req, _res, next) => {
   if (!req.currentUser) {
-    return next(new AppError(status.UNAUTHORIZED, "Authentication required"));
+    return next(authenticationRequiredError());
   }
   if (req.currentUser.status !== "ACTIVE") {
-    return next(new AppError(status.FORBIDDEN, "Active account required"));
+    return next(activeAccountRequiredError());
   }
   next();
 };
@@ -43,26 +67,30 @@ export const requireActiveUser: RequestHandler = (req, _res, next) => {
 export const requireRole = (...allowedRoles: UserRole[]): RequestHandler =>
   (req, _res, next) => {
     if (!req.currentUser) {
-      return next(new AppError(status.UNAUTHORIZED, "Authentication required"));
+      return next(authenticationRequiredError());
     }
     if (!allowedRoles.includes(req.currentUser.role)) {
-      return next(new AppError(status.FORBIDDEN, "Insufficient permissions"));
+      return next(insufficientPermissionsError());
     }
     next();
   };
 
 export const requirePhoneVerified: RequestHandler = (req, _res, next) => {
   if (!req.currentUser) {
-    return next(new AppError(status.UNAUTHORIZED, "Authentication required"));
+    return next(authenticationRequiredError());
   }
   if (!req.currentUser.phoneNumberVerified) {
-    return next(
-      new AppError(
-        status.FORBIDDEN,
-        "Phone verification is required",
-        "PHONE_VERIFICATION_REQUIRED"
-      )
-    );
+    return next(phoneVerificationRequiredError());
+  }
+  next();
+};
+
+export const requireIdentityConfigured: RequestHandler = (req, _res, next) => {
+  if (!req.currentUser) {
+    return next(authenticationRequiredError());
+  }
+  if (!req.currentUser.identityConfigured) {
+    return next(identityConfigurationRequiredError());
   }
   next();
 };

@@ -29,20 +29,3 @@ export const isPhoneNumberUniqueConflict = (error: unknown): boolean => {
   const targetText = Array.isArray(target) ? target.map(String).join(",") : String(target ?? "");
   return targetText.includes("phoneNumber") || targetText.includes("user_phoneNumber");
 };
-
-const MAX_SERIALIZABLE_ATTEMPTS = 3;
-
-export const runSerializable = async <T>(operation: () => Promise<T>): Promise<T> => {
-  for (let attempt = 1; attempt <= MAX_SERIALIZABLE_ATTEMPTS; attempt += 1) {
-    try {
-      return await operation();
-    } catch (error) {
-      const retryable =
-        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!retryable || attempt === MAX_SERIALIZABLE_ATTEMPTS) throw error;
-      const delayMilliseconds = attempt * 25 + randomInt(0, 30);
-      await new Promise<void>((resolve) => setTimeout(resolve, delayMilliseconds));
-    }
-  }
-  throw new Error("Serializable transaction retry exhausted");
-};

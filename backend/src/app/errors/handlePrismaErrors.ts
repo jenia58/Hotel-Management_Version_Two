@@ -32,7 +32,8 @@ export const handlePrismaClientKnownRequestError = (
     return {
       success: false,
       statusCode: status.CONFLICT,
-      message: "ROOM_NOT_AVAILABLE",
+      message: "This room is not available for the selected dates.",
+      code: "ROOM_NOT_AVAILABLE",
       errorSources: [
         {
           path: "booking",

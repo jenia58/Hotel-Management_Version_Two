@@ -10,6 +10,7 @@ declare global {
         role: UserRole;
         status: UserStatus;
         phoneNumberVerified: boolean;
+        identityConfigured: boolean;
       };
     }
   }

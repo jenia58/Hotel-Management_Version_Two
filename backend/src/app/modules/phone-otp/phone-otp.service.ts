@@ -20,9 +20,10 @@ import {
   generateOtpCode,
   hashOtpCode,
   isPhoneNumberUniqueConflict,
-  runSerializable,
   verifyOtpHash,
 } from "./phone-otp.utils";
+import { runSerializable } from "../../utils/run-serializable";
+
 
 const addSeconds = (date: Date, seconds: number): Date =>
   new Date(date.getTime() + seconds * 1_000);
