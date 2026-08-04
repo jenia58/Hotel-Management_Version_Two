@@ -1,6 +1,11 @@
 import { Prisma } from "../../../generated/prisma/client";
 import { prisma } from "../../config/prisma";
-import { escapeLikePattern, roomProjection } from "./room.constant";
+import {
+  escapeLikePattern,
+  PUBLIC_ROOM_SORT,
+  publicRoomProjection,
+  roomProjection,
+} from "./room.constant";
 import {
   roomAlreadyDeletedError,
   roomDeletedError,
@@ -11,9 +16,13 @@ import type {
   RoomListResult,
   RoomProjection,
   RoomResponse,
+  PublicRoomListResult,
+  PublicRoomRecord,
+  PublicRoomResponse,
 } from "./room.interface";
 import type {
   CreateRoomInput,
+  PublicRoomListQuery,
   RoomListQuery,
   UpdateRoomInput,
 } from "./room.validation";
@@ -39,6 +48,25 @@ const serializeRoom = (room: RoomProjection): RoomResponse => ({
   updatedAt: room.updatedAt,
 });
 
+const serializePublicRoom = (room: PublicRoomRecord): PublicRoomResponse => ({
+  id: room.id,
+  roomNumber: room.roomNumber,
+  name: room.name,
+  type: room.type,
+  description: room.description,
+  pricePerNight: room.pricePerNight.toFixed(2),
+  currency: room.currency,
+  capacity: room.capacity,
+  beds: room.beds,
+  amenities: room.amenities,
+  imageUrl: room.imageUrl,
+  status: room.status,
+});
+
+const publicRoomWhere = {
+  isDeleted: false,
+} satisfies Prisma.RoomWhereInput;
+
 const isRoomNumberConflict = (error: unknown): boolean => {
   if (
     !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -58,7 +86,7 @@ const isRoomNumberConflict = (error: unknown): boolean => {
 const findRoomNumberOwner = async (
   client: RoomClient,
   roomNumber: string,
-  excludedRoomId?: string
+  excludedRoomId?: string,
 ) =>
   client.room.findFirst({
     where: {
@@ -139,9 +167,46 @@ const getRoomById = async (roomId: string): Promise<RoomResponse> => {
   return serializeRoom(room);
 };
 
+const getPublicRooms = async (
+  query: PublicRoomListQuery,
+): Promise<PublicRoomListResult> => {
+  const [rooms, total] = await Promise.all([
+    prisma.room.findMany({
+      where: publicRoomWhere,
+      select: publicRoomProjection,
+      skip: query.skip,
+      take: query.limit,
+      orderBy: PUBLIC_ROOM_SORT[query.sort],
+    }),
+    prisma.room.count({ where: publicRoomWhere }),
+  ]);
+
+  return {
+    data: rooms.map(serializePublicRoom),
+    meta: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: total === 0 ? 0 : Math.ceil(total / query.limit),
+    },
+  };
+};
+
+const getPublicRoomById = async (
+  roomId: string,
+): Promise<PublicRoomResponse> => {
+  const room = await prisma.room.findFirst({
+    where: { id: roomId, isDeleted: false },
+    select: publicRoomProjection,
+  });
+
+  if (!room) throw roomNotFoundError();
+  return serializePublicRoom(room);
+};
+
 const updateRoom = async (
   roomId: string,
-  input: UpdateRoomInput
+  input: UpdateRoomInput,
 ): Promise<RoomResponse> => {
   try {
     const room = await prisma.$transaction(async (tx) => {
@@ -234,4 +299,6 @@ export const RoomService = {
   getRoomById,
   updateRoom,
   deleteRoom,
+  getPublicRooms,
+  getPublicRoomById,
 };

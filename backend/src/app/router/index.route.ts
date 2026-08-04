@@ -2,7 +2,8 @@ import { Router } from "express";
 import userRouter from "../modules/user/user.route";
 import phoneOtpRouter from "../modules/phone-otp/phone-otp.route";
 import identityRouter from "../modules/identity/identity.route";
-import roomRouter from "../modules/room/room.route";
+import adminRoomRouter from "../modules/room/room.admin.route";
+import publicRoomRouter from "../modules/room/room.public.route";
 
 type TModuleRoutes = {
   path: string;
@@ -15,7 +16,8 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/users", route: userRouter },
   { path: "/users/me/phone", route: phoneOtpRouter },
   { path: "/users/me/identity", route: identityRouter },
-  { path: "/admin/rooms", route: roomRouter },
+  { path: "/rooms", route: publicRoomRouter },
+  { path: "/admin/rooms", route: adminRoomRouter },
 ];
 
 moduleRouters.forEach((route) => router.use(route.path, route.route));

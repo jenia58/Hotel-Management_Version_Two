@@ -2,6 +2,7 @@ import { Prisma } from "../../../generated/prisma/client";
 import { z } from "zod";
 import {
   ADMIN_WRITABLE_ROOM_STATUSES,
+  PUBLIC_ROOM_SORT_VALUES,
   ROOM_LIMITS,
   ROOM_STATUSES,
 } from "./room.constant";
@@ -46,7 +47,7 @@ const amenitiesSchema = z
       .string()
       .trim()
       .min(1, "Amenities cannot contain empty values")
-      .max(ROOM_LIMITS.maxAmenityLength)
+      .max(ROOM_LIMITS.maxAmenityLength),
   )
   .max(ROOM_LIMITS.maxAmenities)
   .transform((amenities) => {
@@ -89,7 +90,7 @@ export const updateRoomSchema = z
     message: "At least one room field must be provided",
   });
 
-const positiveIntegerString = (maximum: number, label: string) =>
+export const positiveIntegerString = (maximum: number, label: string) =>
   z
     .string()
     .regex(/^[1-9]\d*$/, `${label} must be a positive integer`)
@@ -101,7 +102,9 @@ const positiveIntegerString = (maximum: number, label: string) =>
 export const roomListQuerySchema = z
   .object({
     page: positiveIntegerString(ROOM_LIMITS.maxPage, "Page").default("1"),
-    limit: positiveIntegerString(ROOM_LIMITS.maxPageSize, "Limit").default("20"),
+    limit: positiveIntegerString(ROOM_LIMITS.maxPageSize, "Limit").default(
+      "20",
+    ),
     status: z.enum(ROOM_STATUSES).optional(),
     isDeleted: z.enum(["true", "false"]).default("false"),
     search: z.string().trim().min(1).max(120).optional(),
@@ -131,6 +134,32 @@ export const roomListQuerySchema = z
     };
   });
 
+export const publicRoomListQuerySchema = z
+  .object({
+    page: positiveIntegerString(ROOM_LIMITS.maxPage, "Page").default("1"),
+    limit: positiveIntegerString(ROOM_LIMITS.maxPageSize, "Limit").default(
+      "20",
+    ),
+    sort: z.enum(PUBLIC_ROOM_SORT_VALUES).default("price_asc"),
+  })
+  .strict()
+  .transform((query, context) => {
+    const page = Number(query.page);
+    const limit = Number(query.limit);
+    const skip = (page - 1) * limit;
+
+    if (!Number.isSafeInteger(skip)) {
+      context.addIssue({
+        code: "custom",
+        path: ["page"],
+        message: "Pagination is outside the supported range",
+      });
+      return z.NEVER;
+    }
+
+    return { page, limit, skip, sort: query.sort };
+  });
+
 export const roomIdParamSchema = z
   .object({
     id: z.string().trim().min(1).max(ROOM_LIMITS.maxPathIdLength),
@@ -140,3 +169,4 @@ export const roomIdParamSchema = z
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type UpdateRoomInput = z.infer<typeof updateRoomSchema>;
 export type RoomListQuery = z.infer<typeof roomListQuerySchema>;
+export type PublicRoomListQuery = z.infer<typeof publicRoomListQuerySchema>;

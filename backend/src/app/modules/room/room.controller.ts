@@ -4,6 +4,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { RoomService } from "./room.service";
 import {
   createRoomSchema,
+  publicRoomListQuerySchema,
   roomIdParamSchema,
   roomListQuerySchema,
   updateRoomSchema,
@@ -19,7 +20,9 @@ const createRoom: RequestHandler = catchAsync(async (req, res) => {
 });
 
 const getRooms: RequestHandler = catchAsync(async (req, res) => {
-  const result = await RoomService.getRooms(roomListQuerySchema.parse(req.query));
+  const result = await RoomService.getRooms(
+    roomListQuerySchema.parse(req.query),
+  );
   res.status(status.OK).json({
     success: true,
     message: "Rooms retrieved successfully",
@@ -40,7 +43,10 @@ const getRoomById: RequestHandler = catchAsync(async (req, res) => {
 
 const updateRoom: RequestHandler = catchAsync(async (req, res) => {
   const { id } = roomIdParamSchema.parse(req.params);
-  const data = await RoomService.updateRoom(id, updateRoomSchema.parse(req.body));
+  const data = await RoomService.updateRoom(
+    id,
+    updateRoomSchema.parse(req.body),
+  );
   res.status(status.OK).json({
     success: true,
     message: "Room updated successfully",
@@ -58,10 +64,34 @@ const deleteRoom: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
+const getPublicRooms: RequestHandler = catchAsync(async (req, res) => {
+  const result = await RoomService.getPublicRooms(
+    publicRoomListQuerySchema.parse(req.query),
+  );
+  res.status(status.OK).json({
+    success: true,
+    message: "Rooms retrieved successfully",
+    data: result.data,
+    meta: result.meta,
+  });
+});
+
+const getPublicRoomById: RequestHandler = catchAsync(async (req, res) => {
+  const { id } = roomIdParamSchema.parse(req.params);
+  const data = await RoomService.getPublicRoomById(id);
+  res.status(status.OK).json({
+    success: true,
+    message: "Room retrieved successfully",
+    data,
+  });
+});
+
 export const RoomController = {
   createRoom,
   getRooms,
   getRoomById,
   updateRoom,
   deleteRoom,
+  getPublicRooms,
+  getPublicRoomById,
 };
