@@ -6,7 +6,7 @@ import adminRoomRouter from "../modules/room/room.admin.route";
 import publicRoomRouter from "../modules/room/room.public.route";
 import availabilityRouter from "../modules/availability/availability.route";
 import bookingRouter from "../modules/booking/booking.route";
-
+import paymentRouter from "../modules/payment/payment.route";
 
 type TModuleRoutes = {
   path: string;
@@ -23,6 +23,7 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/rooms", route: publicRoomRouter },
   { path: "/admin/rooms", route: adminRoomRouter },
   { path: "/bookings", route: bookingRouter },
+  { path: "/payments", route: paymentRouter },
 ];
 
 moduleRouters.forEach((route) => router.use(route.path, route.route));

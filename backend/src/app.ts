@@ -5,6 +5,7 @@ import { envVars } from "./app/config/env";
 import { auth } from "./app/lib/auth";
 import { globalErrorHandler } from "./app/middlewares/global-error.middleware";
 import { notFoundHandler } from "./app/middlewares/not-found.middleware";
+import stripeWebhookRouter from "./app/modules/payment/stripe-webhook.route";
 import router from "./app/router/index.route";
 
 const app = express();
@@ -17,6 +18,14 @@ app.use(
 );
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// Stripe webhook must receive the raw body before JSON parsing
+app.use(
+  "/api/v1/webhooks/stripe",
+  express.raw({ type: "application/json" }),
+  stripeWebhookRouter
+);
+
 app.use(express.json());
 app.use("/api/v1", router);
 app.use("/api/v1", notFoundHandler);

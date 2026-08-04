@@ -15,12 +15,15 @@ const googleEnvSchema = z.object({
 });
 
 const stripeEnvSchema = z.object({
-  STRIPE_SECRET_KEY: z.string().min(1),
-  STRIPE_WEBHOOK_SECRET: z.string().min(1),
-  STRIPE_PRICE_PRO_MONTHLY: z.string().min(1),
-  STRIPE_PRICE_PRO_YEARLY: z.string().min(1),
-  STRIPE_PRICE_ENTERPRISE_MONTHLY: z.string().min(1),
-  STRIPE_PRICE_ENTERPRISE_YEARLY: z.string().min(1),
+  STRIPE_SECRET_KEY: z
+    .string()
+    .trim()
+    .regex(/^sk_(test|live)_/, "Invalid Stripe secret key"),
+
+  STRIPE_WEBHOOK_SECRET: z
+    .string()
+    .trim()
+    .regex(/^whsec_/, "Invalid Stripe webhook secret"),
 });
 
 const cloudinaryEnvSchema = z.object({
