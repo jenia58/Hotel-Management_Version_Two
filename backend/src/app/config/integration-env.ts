@@ -60,6 +60,16 @@ const nidEnvSchema = z.object({
   NID_FINGERPRINT_SECRET: z.string().min(32),
 });
 
+const refundEnvSchema = z.object({
+  REFUND_SERVICE_FEE: z
+    .string()
+    .trim()
+    .regex(
+      /^\d{1,10}(\.\d{1,2})?$/,
+      "REFUND_SERVICE_FEE must be a valid non-negative amount",
+    ),
+});
+
 export const getSmtpEnv = () => smtpEnvSchema.parse(process.env);
 export const getGoogleEnv = () => googleEnvSchema.parse(process.env);
 export const getStripeEnv = () => stripeEnvSchema.parse(process.env);
@@ -67,3 +77,4 @@ export const getCloudinaryEnv = () => cloudinaryEnvSchema.parse(process.env);
 export const getSuperAdminEnv = () => superAdminEnvSchema.parse(process.env);
 export const getPhoneOtpEnv = () => phoneOtpEnvSchema.parse(process.env);
 export const getNidEnv = () => nidEnvSchema.parse(process.env);
+export const getRefundEnv = () => refundEnvSchema.parse(process.env);

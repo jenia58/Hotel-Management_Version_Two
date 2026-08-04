@@ -370,15 +370,212 @@ const getPaymentByBookingId = async (
   };
 };
 
+// ─── Stripe Refund Status Mapping ────────────────────────────────────────────
+
+const mapStripeRefundStatusForWebhook = (
+  stripeStatus: string,
+): "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "PENDING" => {
+  switch (stripeStatus) {
+    case "succeeded":
+      return "SUCCEEDED";
+    case "failed":
+      return "FAILED";
+    case "canceled":
+      return "CANCELLED";
+    case "pending":
+    case "requires_action":
+    default:
+      return "PROCESSING";
+  }
+};
+
 const processStripeWebhookEvent = async (
   event: Stripe.Event,
 ): Promise<{ duplicate?: boolean; permanentMismatch?: boolean; success?: boolean }> => {
-  if (
-    event.type !== "payment_intent.succeeded" &&
-    event.type !== "payment_intent.payment_failed"
-  ) {
+  const PAYMENT_INTENT_EVENTS = [
+    "payment_intent.succeeded",
+    "payment_intent.payment_failed",
+  ] as const;
+
+  const REFUND_EVENTS = [
+    "refund.created",
+    "refund.updated",
+    "refund.failed",
+  ] as const;
+
+  const isPaymentIntentEvent = (PAYMENT_INTENT_EVENTS as readonly string[]).includes(event.type);
+  const isRefundEvent = (REFUND_EVENTS as readonly string[]).includes(event.type);
+
+  if (!isPaymentIntentEvent && !isRefundEvent) {
     return { success: true };
   }
+
+  // ─── Refund events ────────────────────────────────────────────────────────
+  if (isRefundEvent) {
+    return await prisma.$transaction(async (tx) => {
+      // Atomic duplicate gate
+      const inserted = await tx.paymentGatewayEvent.createMany({
+        data: [
+          {
+            gateway: "STRIPE",
+            externalEventId: event.id,
+            eventType: event.type,
+            status: "RECEIVED",
+          },
+        ],
+        skipDuplicates: true,
+      });
+
+      if (inserted.count === 0) return { duplicate: true };
+
+      const stripeRefund = event.data.object as Stripe.Refund;
+      const meta = stripeRefund.metadata ?? {};
+
+      const refundId = meta.refundId ?? null;
+      const metaCancellationId = meta.cancellationId ?? null;
+      const metaBookingId = meta.bookingId ?? null;
+      const metaPaymentId = meta.paymentId ?? null;
+
+      const localRefund = refundId
+        ? await tx.refund.findUnique({
+            where: { id: refundId },
+            select: {
+              id: true,
+              cancellationId: true,
+              bookingId: true,
+              paymentId: true,
+              amount: true,
+              currency: true,
+              status: true,
+              gatewayRefundId: true,
+            },
+          })
+        : null;
+
+      // Load source Payment for verification
+      const payment = localRefund?.paymentId
+        ? await tx.payment.findUnique({
+            where: { id: localRefund.paymentId },
+            select: {
+              id: true,
+              bookingId: true,
+              gateway: true,
+              amount: true,
+              currency: true,
+              status: true,
+            },
+          })
+        : null;
+
+      const isValidMatch =
+        Boolean(localRefund) &&
+        localRefund!.cancellationId === metaCancellationId &&
+        localRefund!.bookingId === metaBookingId &&
+        localRefund!.paymentId === metaPaymentId &&
+        (localRefund!.gatewayRefundId === null ||
+          localRefund!.gatewayRefundId === stripeRefund.id) &&
+        stripeRefund.amount === localRefund!.amount.mul(100).toDecimalPlaces(0).toNumber() &&
+        stripeRefund.currency.toUpperCase() === localRefund!.currency.toUpperCase() &&
+        Boolean(payment) &&
+        payment!.gateway === "STRIPE" &&
+        (payment!.status === "PAID" ||
+          payment!.status === "PARTIALLY_REFUNDED" ||
+          payment!.status === "REFUNDED");
+
+      if (!isValidMatch || !localRefund || !payment) {
+        await tx.paymentGatewayEvent.update({
+          where: {
+            gateway_externalEventId: {
+              gateway: "STRIPE",
+              externalEventId: event.id,
+            },
+          },
+          data: {
+            status: "FAILED",
+            failureReason: "PERMANENT_METADATA_MISMATCH",
+          },
+        });
+        return { permanentMismatch: true };
+      }
+
+      const eventTime = new Date(event.created * 1000);
+      const processedAt = new Date();
+      const mappedStatus = mapStripeRefundStatusForWebhook(stripeRefund.status ?? "pending");
+
+      // Apply monotonic state: SUCCEEDED
+      if (mappedStatus === "SUCCEEDED") {
+        await tx.refund.update({
+          where: { id: localRefund.id },
+          data: {
+            status: "SUCCEEDED",
+            gatewayRefundId: stripeRefund.id,
+            processedAt: eventTime,
+          },
+        });
+
+        // Recalculate cumulative refund for payment status
+        const aggregate = await tx.refund.aggregate({
+          where: { paymentId: payment.id, status: "SUCCEEDED" },
+          _sum: { amount: true },
+        });
+        const totalRefunded = aggregate._sum.amount ?? new Prisma.Decimal(0);
+        const paymentStatus = totalRefunded.gte(payment.amount)
+          ? "REFUNDED"
+          : "PARTIALLY_REFUNDED";
+
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: { status: paymentStatus },
+        });
+        await tx.booking.update({
+          where: { id: payment.bookingId },
+          data: { paymentStatus },
+        });
+      } else if (mappedStatus === "FAILED" || mappedStatus === "CANCELLED") {
+        const failureReason = (
+          (stripeRefund as unknown as Record<string, unknown>).failure_reason as string | undefined
+        )?.slice(0, 255) ?? null;
+
+        await tx.refund.update({
+          where: { id: localRefund.id },
+          data: {
+            status: mappedStatus,
+            gatewayRefundId: stripeRefund.id,
+            processedAt: eventTime,
+            failureReason,
+          },
+        });
+        // Payment.status is intentionally left unchanged (stays PAID)
+      } else {
+        // PROCESSING — update gatewayRefundId if not yet set
+        await tx.refund.update({
+          where: { id: localRefund.id },
+          data: {
+            status: mappedStatus,
+            gatewayRefundId: stripeRefund.id,
+          },
+        });
+      }
+
+      await tx.paymentGatewayEvent.update({
+        where: {
+          gateway_externalEventId: {
+            gateway: "STRIPE",
+            externalEventId: event.id,
+          },
+        },
+        data: {
+          paymentId: payment.id,
+          status: "PROCESSED",
+          processedAt,
+        },
+      });
+
+      return { success: true };
+    });
+  }
+
+  // ─── PaymentIntent events ────────────────────────────────────────────────
 
   const paymentIntent = event.data.object as Stripe.PaymentIntent;
 
