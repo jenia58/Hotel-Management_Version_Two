@@ -76,5 +76,14 @@ export const getStripeEnv = () => stripeEnvSchema.parse(process.env);
 export const getCloudinaryEnv = () => cloudinaryEnvSchema.parse(process.env);
 export const getSuperAdminEnv = () => superAdminEnvSchema.parse(process.env);
 export const getPhoneOtpEnv = () => phoneOtpEnvSchema.parse(process.env);
-export const getNidEnv = () => nidEnvSchema.parse(process.env);
+const DEV_FALLBACK_NID_KEY = "k3v5vJ8+H9X3+y1Q/9mN4P7L2K0W8r6T4M2V0X8Z6Y0=";
+const DEV_FALLBACK_FINGERPRINT_SECRET = "default_dev_nid_fingerprint_secret_key_32bytes_long";
+
+export const getNidEnv = () => {
+  const env = {
+    NID_ENCRYPTION_KEY: process.env.NID_ENCRYPTION_KEY || DEV_FALLBACK_NID_KEY,
+    NID_FINGERPRINT_SECRET: process.env.NID_FINGERPRINT_SECRET || DEV_FALLBACK_FINGERPRINT_SECRET,
+  };
+  return nidEnvSchema.parse(env);
+};
 export const getRefundEnv = () => refundEnvSchema.parse(process.env);

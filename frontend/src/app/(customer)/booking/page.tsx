@@ -12,8 +12,10 @@ import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, Suspense } from "react";
+import { Bed, Users, CheckCircle } from "@phosphor-icons/react";
 
-const stripePromise = loadStripe(publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+const stripeKey = publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
 function BookingContent() {
   const searchParams = useSearchParams();
@@ -150,63 +152,73 @@ function BookingContent() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-4">
-      <div className="border-b border-base-300 pb-4">
-        <h1 className="font-display text-3xl font-bold">Room Booking & Reservation</h1>
-        <p className="text-sm text-base-content/70 mt-1">
-          Complete your dates and deposit payment to submit your booking request for hotel confirmation.
+    <div className="max-w-4xl mx-auto space-y-8 py-8 px-4">
+      {/* Step Header */}
+      <div className="border-b border-neutral/10 pb-6 text-center space-y-2">
+        <span className="text-primary font-semibold text-xs tracking-widest uppercase">Reservation Checkout</span>
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-neutral">Room Reservation & Deposit</h1>
+        <p className="text-xs text-warm-gray max-w-lg mx-auto">
+          Complete your travel dates and deposit payment to submit your suite reservation for hotel confirmation.
         </p>
       </div>
 
-      {error && <div className="alert alert-error text-xs">{error}</div>}
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg text-center font-medium">
+          {error}
+        </div>
+      )}
 
       {!existingBookingId ? (
-        <div className="bg-base-100 p-8 rounded-2xl border border-base-300 shadow-md space-y-6">
-          <h2 className="font-display text-xl font-bold">Step 1: Reservation Details</h2>
+        <div className="bg-white p-8 rounded-2xl border border-neutral/10 shadow-xl space-y-6">
+          <h2 className="font-serif text-2xl font-bold text-neutral">Step 1: Reservation Details</h2>
 
           {room && (
-            <div className="flex items-center gap-4 bg-base-200 p-4 rounded-xl border border-base-300">
-              <div className="flex-1">
-                <h3 className="font-display text-lg font-bold">{room.name}</h3>
-                <p className="text-xs text-base-content/70">Room #{room.roomNumber} ({room.type})</p>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-neutral text-white p-6 rounded-xl border border-white/10 shadow-md">
+              <div className="space-y-1">
+                <span className="text-primary text-[10px] uppercase tracking-widest font-semibold">{room.type}</span>
+                <h3 className="font-serif text-xl font-bold">{room.name}</h3>
+                <div className="flex items-center gap-4 text-xs text-white/70 pt-1">
+                  <span className="flex items-center gap-1"><Users size={14} className="text-primary" /> {room.capacity} Guests</span>
+                  <span className="flex items-center gap-1"><Bed size={14} className="text-primary" /> {room.beds} Bed{room.beds > 1 ? "s" : ""}</span>
+                </div>
               </div>
-              <div className="text-right">
-                <span className="font-display text-lg font-bold text-primary">${room.pricePerNight}</span>
-                <span className="text-xs text-base-content/60 block">/ night</span>
+              <div className="text-right sm:text-right shrink-0">
+                <span className="font-serif text-2xl font-bold text-primary">${room.pricePerNight}</span>
+                <span className="text-xs text-white/60 block uppercase tracking-wider">/ night</span>
               </div>
             </div>
           )}
 
-          <form onSubmit={handleCreateBooking} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="label text-xs font-semibold uppercase">Check-In Date</label>
+          <form onSubmit={handleCreateBooking} className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Check-In Date</label>
                 <input
                   type="date"
                   required
                   value={checkIn}
                   onChange={(e) => setCheckIn(e.target.value)}
-                  className="input input-bordered w-full"
+                  className="input-elegant w-full py-2 text-sm text-neutral"
                 />
               </div>
-              <div>
-                <label className="label text-xs font-semibold uppercase">Check-Out Date</label>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Check-Out Date</label>
                 <input
                   type="date"
                   required
                   value={checkOut}
                   onChange={(e) => setCheckOut(e.target.value)}
-                  className="input input-bordered w-full"
+                  className="input-elegant w-full py-2 text-sm text-neutral"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="label text-xs font-semibold uppercase">Number of Guests</label>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Number of Guests</label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="select select-bordered w-full"
+                className="input-elegant w-full py-2 text-sm text-neutral bg-transparent cursor-pointer"
               >
                 <option value={1}>1 Guest</option>
                 <option value={2}>2 Guests</option>
@@ -215,56 +227,74 @@ function BookingContent() {
               </select>
             </div>
 
-            <button type="submit" disabled={loading || !roomId} className="btn btn-primary w-full font-semibold">
-              {loading ? <span className="loading loading-spinner"></span> : "CREATE RESERVATION & PROCEED TO DEPOSIT"}
+            <button
+              type="submit"
+              disabled={loading || !roomId}
+              className="btn-shimmer w-full bg-primary text-neutral font-semibold py-4 rounded-sm text-xs tracking-widest uppercase shadow-md hover:bg-primary/90 transition-colors"
+            >
+              {loading ? "PROCESSING RESERVATION..." : "CREATE RESERVATION & PROCEED TO DEPOSIT"}
             </button>
           </form>
         </div>
       ) : (
-        <div className="bg-base-100 p-8 rounded-2xl border border-base-300 shadow-md space-y-6">
-          <div className="border-b border-base-200 pb-4 flex justify-between items-center">
+        <div className="bg-white p-8 rounded-2xl border border-neutral/10 shadow-xl space-y-6">
+          <div className="border-b border-neutral/10 pb-4 flex justify-between items-center">
             <div>
-              <h2 className="font-display text-xl font-bold">Step 2: Deposit Payment</h2>
-              <p className="text-xs text-base-content/60">
+              <span className="text-primary font-semibold text-[10px] tracking-widest uppercase">Step 2 of 2</span>
+              <h2 className="font-serif text-2xl font-bold text-neutral">Deposit Payment</h2>
+              <p className="text-xs text-warm-gray">
                 {storedSummary ? `Suite: ${storedSummary.roomName} (${storedSummary.checkIn} to ${storedSummary.checkOut})` : `Booking ID: ${existingBookingId}`}
               </p>
             </div>
-            <span className="badge badge-primary font-medium">
+            <span className="bg-neutral text-primary px-4 py-2 rounded-full font-serif font-bold text-sm border border-primary/30">
               {storedSummary ? `$${storedSummary.depositAmount} ${storedSummary.currency}` : "Deposit"}
             </span>
           </div>
 
           {flowState === "RECOVERING" && (
-            <div className="text-center py-8">
-              <span className="loading loading-spinner loading-md text-primary"></span>
-              <p className="text-xs text-base-content/60 mt-2">Checking payment status & restoring session...</p>
+            <div className="text-center py-12 space-y-3">
+              <div className="inline-block animate-spin text-primary text-2xl">⏳</div>
+              <p className="text-xs text-warm-gray">Checking payment status & restoring session...</p>
             </div>
           )}
 
           {flowState === "DEPOSIT_PAID" && (
-            <div className="alert alert-success text-sm space-y-2">
-              <p className="font-semibold">✓ Deposit Received Successfully!</p>
-              <p className="text-xs">Your booking request has been submitted and is currently awaiting hotel admin approval. You will receive an email once confirmed.</p>
+            <div className="p-6 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl space-y-2">
+              <div className="flex items-center gap-2 font-serif font-bold text-lg text-emerald-950">
+                <CheckCircle size={22} className="text-emerald-600" />
+                <span>Deposit Received Successfully!</span>
+              </div>
+              <p className="text-xs text-emerald-800 leading-relaxed">
+                Your suite reservation request has been received and is awaiting hotel confirmation. You will receive an email once your booking is approved by our concierge team.
+              </p>
             </div>
           )}
 
           {flowState === "AWAITING_WEBHOOK" && (
-            <div className="alert alert-info text-sm space-y-2">
-              <p className="font-semibold">⏳ Payment Processing...</p>
-              <p className="text-xs">Your deposit payment is being confirmed by the payment gateway. Polling status...</p>
+            <div className="p-6 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl space-y-2">
+              <p className="font-serif font-bold text-lg text-blue-950">Payment Processing...</p>
+              <p className="text-xs text-blue-800 leading-relaxed">
+                Your deposit payment is being confirmed by the payment gateway. Polling status...
+              </p>
             </div>
           )}
 
           {flowState === "REFUNDED" && (
-            <div className="alert alert-warning text-sm">
+            <div className="p-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs">
               This booking deposit has been refunded. No further payment is required.
             </div>
           )}
 
-          {flowState === "PAYMENT_REQUIRED" && clientSecret && (
+          {flowState === "PAYMENT_REQUIRED" && clientSecret && stripePromise && (
             <Elements stripe={stripePromise} options={{ clientSecret }}>
               <StripePaymentForm onPaymentSuccess={() => pollPaymentStatus(existingBookingId)} />
             </Elements>
+          )}
+
+          {flowState === "PAYMENT_REQUIRED" && !stripePromise && (
+            <div className="p-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-lg">
+              Stripe publishable key is not configured in environment variables.
+            </div>
           )}
         </div>
       )}
@@ -275,7 +305,7 @@ function BookingContent() {
 export default function BookingPage() {
   return (
     <AccountReadinessGuard>
-      <Suspense fallback={<div className="py-20 text-center"><span className="loading loading-spinner loading-lg text-primary"></span></div>}>
+      <Suspense fallback={<div className="py-20 text-center text-warm-gray text-xs">Loading reservation checkout...</div>}>
         <BookingContent />
       </Suspense>
     </AccountReadinessGuard>

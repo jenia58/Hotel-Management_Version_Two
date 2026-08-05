@@ -4,6 +4,7 @@ import { signUp } from "@/lib/auth-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowLeft } from "@phosphor-icons/react";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -38,66 +39,85 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="bg-base-100 p-8 rounded-2xl shadow-xl border border-base-300 space-y-6">
+    <div className="animate-fade-up bg-white/90 backdrop-blur-xl p-8 sm:p-10 rounded-2xl shadow-2xl border border-neutral/10 space-y-6 max-w-md w-full mx-auto">
+      {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="font-display text-3xl font-bold">Create Account</h1>
-        <p className="text-sm text-base-content/70">Register to unlock luxury stays & reservations</p>
+        <span className="text-primary font-semibold text-xs tracking-widest uppercase">Begin Your Journey</span>
+        <h1 className="font-serif text-3xl font-bold text-neutral">Create Guest Account</h1>
+        <p className="text-xs text-warm-gray">Unlock suite reservations and personalized hospitality</p>
       </div>
 
       {error && (
-        <div className="alert alert-error text-xs">
-          <span>{error}</span>
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md text-center">
+          {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="label text-xs font-semibold uppercase">Full Name</label>
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="space-y-1">
+          <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Full Name</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="input input-bordered w-full"
+            className="input-elegant w-full py-2 text-sm text-neutral focus:text-neutral"
             placeholder="John Doe"
           />
         </div>
 
-        <div>
-          <label className="label text-xs font-semibold uppercase">Email Address</label>
+        <div className="space-y-1">
+          <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Email Address</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="input input-bordered w-full"
-            placeholder="you@example.com"
+            className="input-elegant w-full py-2 text-sm text-neutral focus:text-neutral"
+            placeholder="guest@example.com"
           />
         </div>
 
-        <div>
-          <label className="label text-xs font-semibold uppercase">Password</label>
+        <div className="space-y-1">
+          <label className="text-xs font-semibold uppercase tracking-wider text-neutral/80">Password</label>
           <input
             type="password"
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="input input-bordered w-full"
-            placeholder="Min 8 characters"
+            className="input-elegant w-full py-2 text-sm text-neutral focus:text-neutral"
+            placeholder="Minimum 8 characters"
           />
         </div>
 
-        <button type="submit" disabled={loading} className="btn btn-primary w-full font-semibold">
-          {loading ? <span className="loading loading-spinner"></span> : "REGISTER ACCOUNT"}
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-shimmer w-full bg-primary text-neutral font-semibold py-3.5 rounded-sm text-xs tracking-widest uppercase shadow-md hover:bg-primary/90 transition-colors mt-2"
+        >
+          {loading ? "CREATING ACCOUNT..." : "REGISTER ACCOUNT"}
         </button>
       </form>
 
-      <div className="text-center text-xs text-base-content/70 pt-4 border-t border-base-200">
-        Already have an account?{" "}
-        <Link href="/login" className="text-primary font-semibold hover:underline">
-          Log In
-        </Link>
+      {/* Footer link */}
+      <div className="text-center text-xs text-warm-gray pt-4 border-t border-neutral/10 space-y-3">
+        <p>
+          Already have an account?{" "}
+          <Link href="/login" className="text-primary font-semibold hover:underline">
+            Sign In Here
+          </Link>
+        </p>
+
+        <div className="flex items-center justify-center gap-2 pt-2 text-[11px]">
+          <div className="w-8 h-px bg-neutral/20" />
+          <Link href="/" className="flex items-center gap-1 text-warm-gray hover:text-neutral transition-colors">
+            <ArrowLeft size={12} />
+            <span>Back to Home</span>
+          </Link>
+          <div className="w-8 h-px bg-neutral/20" />
+        </div>
       </div>
     </div>
   );

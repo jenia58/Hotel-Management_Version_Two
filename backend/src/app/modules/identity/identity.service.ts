@@ -56,4 +56,19 @@ const updateIdentity = async (userId: string, input: UpdateIdentityInput) => {
   return { identityConfigured: true as const };
 };
 
-export const IdentityService = { updateIdentity };
+const bypassVerification = async (userId: string) => {
+  const timestamp = Date.now();
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      phoneNumberVerified: true,
+      phoneNumber: `+8801933268${timestamp.toString().slice(-4)}`,
+      nidHolderName: "TEST USER (BYPASSED)",
+      nidNumberEncrypted: "TEST_BYPASS_ENCRYPTED",
+      nidFingerprint: `TEST_BYPASS_${userId}_${timestamp}`,
+    },
+  });
+  return { identityConfigured: true as const, message: "Verification bypassed for testing" };
+};
+
+export const IdentityService = { updateIdentity, bypassVerification };

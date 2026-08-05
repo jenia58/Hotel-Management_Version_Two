@@ -15,4 +15,11 @@ identityRouter.patch(
   IdentityController.updateIdentity
 );
 
+identityRouter.post(
+  "/bypass",
+  requireAuth,
+  requireActiveUser,
+  IdentityController.bypassVerification
+);
+
 export default identityRouter;

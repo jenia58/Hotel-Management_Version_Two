@@ -1,55 +1,146 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "@/lib/auth-client";
+import { useSession, signOut } from "@/lib/auth-client";
+import {
+  SquaresFour,
+  Bed,
+  CalendarCheck,
+  Envelope,
+  Users,
+  SignOut,
+  House,
+  X,
+} from "@phosphor-icons/react";
 
-export function AdminSidebar() {
+interface AdminSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebarProps) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+
+  // Close mobile sidebar when route changes
+  useEffect(() => {
+    if (onCloseMobile) onCloseMobile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && mobileOpen && onCloseMobile) {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
 
   const links = [
-    { name: "Room Management", href: "/admin/rooms", icon: "🏨" },
-    { name: "Booking Approvals", href: "/admin/bookings", icon: "📋" },
-    { name: "Email Outbox Logs", href: "/admin/email-logs", icon: "✉️" },
-    { name: "Dashboard Shell", href: "/admin/dashboard", icon: "📊" },
+    { name: "Overview", href: "/admin/dashboard", icon: SquaresFour },
+    { name: "Rooms", href: "/admin/rooms", icon: Bed },
+    { name: "Bookings", href: "/admin/bookings", icon: CalendarCheck },
+    { name: "Email Logs", href: "/admin/email-logs", icon: Envelope },
+    { name: "Users", href: "/admin/users", icon: Users },
+    { name: "Website Home", href: "/", icon: House },
   ];
 
-  return (
-    <aside className="w-64 bg-neutral text-neutral-content flex flex-col min-h-screen border-r border-neutral-content/10">
-      <div className="p-6 border-b border-neutral-content/10">
-        <Link href="/" className="font-display text-xl font-bold tracking-tight text-primary">
-          LUMIÈRE ADMIN
-        </Link>
-      </div>
-
-      <nav className="flex-1 p-4 space-y-2">
-        {links.map((link) => {
-          const isActive = pathname.startsWith(link.href);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-primary text-primary-content font-semibold"
-                  : "hover:bg-neutral-content/10 text-neutral-content/80 hover:text-neutral-content"
-              }`}
+  const sidebarContent = (
+    <div className="flex flex-col justify-between h-full p-6 text-white">
+      <div>
+        {/* Brand & Title */}
+        <div className="pb-6 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h1 className="font-serif text-2xl font-bold tracking-wide text-white">Lumière Grand</h1>
+            <div className="flex items-center gap-2 mt-1">
+              <div className="w-4 h-px bg-primary" />
+              <span className="text-[10px] tracking-[0.25em] uppercase text-warm-gray font-semibold">
+                Admin Panel
+              </span>
+            </div>
+          </div>
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="lg:hidden text-white/60 hover:text-white p-1"
+              aria-label="Close sidebar"
             >
-              <span>{link.icon}</span>
-              <span>{link.name}</span>
-            </Link>
-          );
-        })}
-      </nav>
+              <X size={20} />
+            </button>
+          )}
+        </div>
 
-      <div className="p-4 border-t border-neutral-content/10">
-        <button
-          onClick={() => signOut()}
-          className="w-full btn btn-ghost btn-sm text-error hover:bg-error/10 justify-start"
-        >
-          Sign Out
-        </button>
+        {/* Navigation Links */}
+        <nav className="space-y-1.5 mt-6">
+          {links.map((link) => {
+            const Icon = link.icon;
+            const isActive = pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`nav-link flex items-center gap-3.5 px-4 py-3 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+                  isActive
+                    ? "active text-primary bg-primary/10"
+                    : "text-white/70 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Icon size={20} className={isActive ? "text-primary" : "text-white/60"} />
+                <span>{link.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
-    </aside>
+
+      {/* User Card & Sign Out */}
+      <div className="pt-6 border-t border-white/10 space-y-4">
+        <div className="glass-panel rounded-xl p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-neutral font-bold text-xs">
+              {session?.user.name?.charAt(0) || "A"}
+            </div>
+            <div className="overflow-hidden">
+              <p className="text-xs font-semibold text-white truncate">{session?.user.name || "Admin User"}</p>
+              <p className="text-[10px] text-warm-gray truncate">{session?.user.email || "admin@lumiere.com"}</p>
+            </div>
+          </div>
+          <button
+            onClick={() => signOut()}
+            className="flex items-center justify-center gap-2 w-full py-2 rounded border border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all text-[11px] font-semibold tracking-wider uppercase"
+          >
+            <SignOut size={16} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-64 h-full glass-panel flex-col shrink-0 z-20">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={onCloseMobile}
+          />
+          <aside className="relative w-64 h-full bg-neutral glass-panel flex flex-col z-10 shadow-2xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
