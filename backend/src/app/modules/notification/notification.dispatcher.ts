@@ -2,14 +2,63 @@ import { prisma } from "../../config/prisma";
 import { getMailer } from "../../config/mailer";
 import { getSmtpEnv } from "../../config/integration-env";
 import { EMAIL_POLICY } from "./notification.constant";
-import type { BookingEmailContext, EmailDeliveryResult } from "./notification.interface";
-import { buildBookingEmailSubject, renderBookingEmail } from "./notification.template";
+import {
+  EmailDeliveryError,
+  type BookingEmailContext,
+  type EmailDeliveryResult,
+  type EmailFailureCode,
+} from "./notification.interface";
+import { renderBookingEmail } from "./notification.template";
 import { logger } from "../../utils/logger";
 
 const pendingEmailIds = new Set<string>();
 let dispatcherTimer: NodeJS.Timeout | null = null;
 let dispatcherStopping = false;
 let activeWorkPromise: Promise<void> | null = null;
+let cycleRunning = false;
+let rerunRequested = false;
+
+const extractSenderDomain = (senderFrom: string): string | null => {
+  const match = /<([^>]+)>/.exec(senderFrom) || /([^\s@]+@[^\s@]+\.[^\s@]+)/.exec(senderFrom);
+  const email = match ? match[1] : senderFrom;
+  const parts = email.split("@");
+  if (parts.length === 2 && parts[1].trim()) {
+    return parts[1].trim();
+  }
+  return null;
+};
+
+const classifyEmailError = (error: unknown): EmailFailureCode => {
+  if (error instanceof EmailDeliveryError) {
+    return error.code;
+  }
+  const errObj = error as any;
+  const codeStr = String(errObj?.code || "").toUpperCase();
+  const msgStr = String(errObj?.message || "").toUpperCase();
+
+  if (codeStr === "ETIMEOUT" || msgStr.includes("TIMEOUT")) {
+    return "SMTP_TIMEOUT";
+  }
+  if (codeStr === "EAUTH" || msgStr.includes("AUTH") || errObj?.responseCode === 535) {
+    return "SMTP_AUTH_FAILED";
+  }
+  if (
+    codeStr === "ECONNREFUSED" ||
+    codeStr === "ESOCKET" ||
+    codeStr === "ENOTFOUND" ||
+    msgStr.includes("CONNECTION") ||
+    msgStr.includes("CONNECT")
+  ) {
+    return "SMTP_CONNECTION_FAILED";
+  }
+  if (errObj?.responseCode >= 500 && errObj?.responseCode < 600) {
+    if (errObj?.responseCode === 550 || msgStr.includes("RECIPIENT") || msgStr.includes("USER UNKNOWN")) {
+      return "SMTP_RECIPIENT_REJECTED";
+    }
+    return "SMTP_PROVIDER_REJECTED";
+  }
+  return "SMTP_SEND_FAILED";
+};
 
 export const scheduleEmailDelivery = (emailLogId: string): void => {
   if (dispatcherStopping) return;
@@ -211,7 +260,7 @@ export const deliverEmailLog = async (
       });
 
       if (!booking) {
-        throw new Error(`Associated booking ${emailLog.bookingId} not found`);
+        throw new EmailDeliveryError("EMAIL_CONTEXT_NOT_FOUND");
       }
 
       context = {
@@ -242,14 +291,19 @@ export const deliverEmailLog = async (
     }
 
     if (!context) {
-      throw new Error(`Could not construct email context for log ${emailLog.id}`);
+      throw new EmailDeliveryError("EMAIL_CONTEXT_NOT_FOUND");
     }
 
-    const subject = buildBookingEmailSubject(emailLog.template, emailLog.bookingId || "");
+    const smtpEnv = getSmtpEnv();
+    const senderDomain = extractSenderDomain(smtpEnv.EMAIL_SENDER_SMTP_FROM);
+    if (!senderDomain) {
+      throw new EmailDeliveryError("SMTP_NOT_CONFIGURED");
+    }
+
+    const subject = emailLog.subject;
     const rendered = renderBookingEmail(emailLog.template, context);
 
     const mailer = getMailer();
-    const smtpEnv = getSmtpEnv();
 
     const info = await mailer.sendMail({
       from: smtpEnv.EMAIL_SENDER_SMTP_FROM,
@@ -257,6 +311,7 @@ export const deliverEmailLog = async (
       subject,
       text: rendered.text,
       html: rendered.html,
+      messageId: `<${emailLog.id}@${senderDomain}>`,
     });
 
     await prisma.emailLog.updateMany({
@@ -280,13 +335,12 @@ export const deliverEmailLog = async (
       attemptCount: claimedAttemptCount,
     };
   } catch (error: unknown) {
-    const rawReason = error instanceof Error ? error.message : String(error);
-    const failureReason = rawReason.slice(0, EMAIL_POLICY.maximumFailureReasonLength);
+    const failureCode = classifyEmailError(error);
 
     logger.error("Email delivery failed", {
       emailLogId: emailLog.id,
       attemptCount: claimedAttemptCount,
-      error: rawReason,
+      failureCode,
     });
 
     await prisma.emailLog.updateMany({
@@ -297,7 +351,7 @@ export const deliverEmailLog = async (
       },
       data: {
         status: "FAILED",
-        failureReason,
+        failureReason: failureCode,
       },
     });
 
@@ -323,6 +377,14 @@ export const scheduleDispatcherWakeUp = (): void => {
 
 const runDispatcherCycle = async (): Promise<void> => {
   if (dispatcherStopping) return;
+
+  if (cycleRunning) {
+    rerunRequested = true;
+    return;
+  }
+
+  cycleRunning = true;
+  rerunRequested = false;
 
   const currentWork = (async () => {
     try {
@@ -371,7 +433,12 @@ const runDispatcherCycle = async (): Promise<void> => {
 
       await Promise.all(workers);
     } catch (error: unknown) {
-      logger.error("Error during dispatcher cycle", { error });
+      logger.error("Error during dispatcher cycle", { failureCode: "SMTP_SEND_FAILED" });
+    } finally {
+      cycleRunning = false;
+      if (rerunRequested && !dispatcherStopping) {
+        scheduleDispatcherWakeUp();
+      }
     }
   })();
 

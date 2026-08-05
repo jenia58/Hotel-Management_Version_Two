@@ -455,7 +455,7 @@ const approveBooking = async (
             responseData: {
               id: booking.id,
               bookingStatus: BookingStatus.CONFIRMED,
-              paymentStatus: BookingStatus.PENDING as unknown as PaymentStatus, // keep type check happy
+              paymentStatus: booking.paymentStatus,
               adminApprovedBy: adminId,
               approvedAt: approvedAt.toISOString(),
             },
@@ -730,10 +730,6 @@ const rejectBooking = async (
           orderBy: { createdAt: "desc" },
           select: { id: true },
         });
-        if (unsentEmailLog) {
-          scheduleEmailDelivery(unsentEmailLog.id);
-        }
-
         const refund = existingCancellation.refunds[0] ?? null;
         let refundState: AdminRejectionRefundState = "NOT_REQUIRED";
         let serializedRefund = null;
@@ -784,6 +780,10 @@ const rejectBooking = async (
               status: refund.status,
             };
           }
+        }
+
+        if (unsentEmailLog) {
+          scheduleEmailDelivery(unsentEmailLog.id);
         }
 
         const bookingRecord = await prisma.booking.findUnique({

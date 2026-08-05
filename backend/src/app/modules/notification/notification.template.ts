@@ -1,7 +1,7 @@
 import { EmailTemplate } from "../../../generated/prisma/enums";
 import { envVars } from "../../config/env";
-import { formatHotelLocalDate } from "../../utils/hotel-date";
-import type { BookingEmailContext, RenderedEmailBody } from "./notification.interface";
+import { formatHotelLocalDate, formatHotelLocalDateTime } from "../../utils/hotel-date";
+import { EmailDeliveryError, type BookingEmailContext, type RenderedEmailBody } from "./notification.interface";
 
 const escapeHtml = (text: string | null | undefined): string => {
   if (!text) return "";
@@ -64,7 +64,6 @@ export const renderBookingEmail = (
         `- Total Amount: ${totalStr} ${currency}`,
         `- Deposit Required: ${depositStr} ${currency}`,
         `- Remaining Balance: ${remainingStr} ${currency}`,
-        `- Current Booking Status: ${context.booking.bookingStatus}`,
         ``,
         `Best regards,`,
         `Hotel Management Team`,
@@ -86,7 +85,6 @@ export const renderBookingEmail = (
         `  <li><strong>Total Amount:</strong> ${totalStr} ${currency}</li>`,
         `  <li><strong>Deposit Required:</strong> ${depositStr} ${currency}</li>`,
         `  <li><strong>Remaining Balance:</strong> ${remainingStr} ${currency}</li>`,
-        `  <li><strong>Current Booking Status:</strong> ${context.booking.bookingStatus}</li>`,
         `</ul>`,
         `<p>Best regards,<br/>Hotel Management Team</p>`,
       ].join("\n");
@@ -95,9 +93,11 @@ export const renderBookingEmail = (
     }
 
     case "BOOKING_CONFIRMED": {
-      const approvedAtStr = context.booking.approvedAt
-        ? context.booking.approvedAt.toISOString()
-        : new Date().toISOString();
+      if (!context.booking.approvedAt) {
+        throw new EmailDeliveryError("EMAIL_CONTEXT_NOT_FOUND");
+      }
+
+      const approvedAtStr = formatHotelLocalDateTime(context.booking.approvedAt, envVars.HOTEL_TIME_ZONE);
 
       const text = [
         `Dear ${context.customerName},`,
@@ -114,7 +114,6 @@ export const renderBookingEmail = (
         `- Guests: ${context.booking.numberOfGuests}`,
         `- Deposit Paid: ${depositStr} ${currency}`,
         `- Remaining Balance: ${remainingStr} ${currency}`,
-        `- Current Booking Status: ${context.booking.bookingStatus}`,
         ``,
         `We look forward to hosting you.`,
         ``,
@@ -136,7 +135,6 @@ export const renderBookingEmail = (
         `  <li><strong>Guests:</strong> ${context.booking.numberOfGuests}</li>`,
         `  <li><strong>Deposit Paid:</strong> ${depositStr} ${currency}</li>`,
         `  <li><strong>Remaining Balance:</strong> ${remainingStr} ${currency}</li>`,
-        `  <li><strong>Current Booking Status:</strong> ${context.booking.bookingStatus}</li>`,
         `</ul>`,
         `<p>We look forward to hosting you.</p>`,
         `<p>Best regards,<br/>Hotel Management Team</p>`,
@@ -146,14 +144,16 @@ export const renderBookingEmail = (
     }
 
     case "BOOKING_CANCELLED": {
-      const cancellationTimeStr = context.cancellation
-        ? context.cancellation.cancellationTime.toISOString()
-        : new Date().toISOString();
-      const safeReason = escapeHtml(context.cancellation?.reason || "No reason provided");
-      const safeCancelledBy = escapeHtml(context.cancellation?.cancelledBy || "SYSTEM");
+      if (!context.cancellation?.cancellationTime) {
+        throw new EmailDeliveryError("EMAIL_CONTEXT_NOT_FOUND");
+      }
+
+      const cancellationTimeStr = formatHotelLocalDateTime(context.cancellation.cancellationTime, envVars.HOTEL_TIME_ZONE);
+      const safeReason = escapeHtml(context.cancellation.reason || "No reason provided");
+      const safeCancelledBy = escapeHtml(context.cancellation.cancelledBy || "SYSTEM");
 
       let refundDescription = "No refund is due.";
-      const refundAmount = context.cancellation?.refundAmount ?? null;
+      const refundAmount = context.cancellation.refundAmount ?? null;
 
       if (refundAmount && refundAmount.greaterThan(0)) {
         const localRefund = context.refund;
@@ -190,8 +190,8 @@ export const renderBookingEmail = (
         `- Booking ID: ${bookingId}`,
         `- Room: ${context.room.name} (#${context.room.roomNumber})`,
         `- Stay Dates: ${checkInStr} to ${checkOutStr}`,
-        `- Cancelled By: ${context.cancellation?.cancelledBy || "SYSTEM"}`,
-        `- Cancellation Reason: ${context.cancellation?.reason || "No reason provided"}`,
+        `- Cancelled By: ${context.cancellation.cancelledBy || "SYSTEM"}`,
+        `- Cancellation Reason: ${context.cancellation.reason || "No reason provided"}`,
         `- Refund Amount: ${textRefundAmount} ${currency}`,
         `- Refund Status: ${refundDescription}`,
         ``,
@@ -219,6 +219,6 @@ export const renderBookingEmail = (
     }
 
     default:
-      throw new Error(`Unsupported email template: ${template}`);
+      throw new EmailDeliveryError("EMAIL_RENDER_FAILED");
   }
 };

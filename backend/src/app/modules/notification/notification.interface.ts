@@ -1,6 +1,24 @@
 import { BookingStatus, EmailStatus, EmailTemplate, PaymentStatus, RefundStatus } from "../../../generated/prisma/enums";
 import { Prisma } from "../../../generated/prisma/client";
 
+export type EmailFailureCode =
+  | "SMTP_NOT_CONFIGURED"
+  | "SMTP_AUTH_FAILED"
+  | "SMTP_CONNECTION_FAILED"
+  | "SMTP_TIMEOUT"
+  | "SMTP_RECIPIENT_REJECTED"
+  | "SMTP_PROVIDER_REJECTED"
+  | "SMTP_SEND_FAILED"
+  | "EMAIL_CONTEXT_NOT_FOUND"
+  | "EMAIL_RENDER_FAILED";
+
+export class EmailDeliveryError extends Error {
+  constructor(public readonly code: EmailFailureCode) {
+    super(code);
+    Object.setPrototypeOf(this, EmailDeliveryError.prototype);
+  }
+}
+
 export type EmailDeliveryState =
   | "SENT"
   | "FAILED"

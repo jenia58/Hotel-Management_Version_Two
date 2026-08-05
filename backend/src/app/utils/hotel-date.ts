@@ -89,6 +89,20 @@ export const formatHotelLocalDate = (
   ].join("-");
 };
 
+export const formatHotelLocalDateTime = (
+  date: Date,
+  timeZone: string,
+): string =>
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+
 export const getHotelToday = (
   timeZone: string,
   now: Date = new Date(),

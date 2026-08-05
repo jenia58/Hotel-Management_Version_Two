@@ -34,6 +34,13 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/admin/email-logs", route: notificationRouter },
 ];
 
+router.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Hotel Management API v1',
+  });
+});
+
 moduleRouters.forEach((route) => router.use(route.path, route.route));
 
 export default router;
