@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "lumiere";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #faf8f3;
+  --color-base-200: #f3efe6;
+  --color-base-300: #e7dfd0;
+  --color-base-content: #1c1c1c;
+
+  --color-primary: #c9a96e;
+  --color-primary-content: #1c1c1c;
+
+  --color-secondary: #645846;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #8c7654;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #282725;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #3b82a0;
+  --color-info-content: #ffffff;
+
+  --color-success: #397052;
+  --color-success-content: #ffffff;
+
+  --color-warning: #b7791f;
+  --color-warning-content: #1c1c1c;
+
+  --color-error: #a94442;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Custom Utilities */
+.glass-panel {
+  background: rgba(250, 248, 243, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-dark {
+  background: rgba(28, 28, 28, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
