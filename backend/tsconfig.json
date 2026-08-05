@@ -3,20 +3,22 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "esnext",
-    "rootDir": "./",
+    "rootDir": ".",
     "outDir": "./dist",
+    "noEmit": true,
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "ignoreDeprecations": "5.0"
+    "forceConsistentCasingInFileNames": true
   },
   "include": [
-    "src",
+    "src/**/*.ts",
     "prisma.config.ts"
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    ".release",
+    "coverage"
   ]
 }

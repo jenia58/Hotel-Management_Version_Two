@@ -1,0 +1,23 @@
+model PhoneOtpChallenge {
+  id          String @id @default(cuid())
+  userId      String
+  phoneNumber String
+  otpHash     String
+
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+
+  attemptCount      Int      @default(0)
+  maxAttempts       Int      @default(5)
+  resendAvailableAt DateTime @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([phoneNumber, createdAt])
+  @@index([expiresAt])
+  @@map("phone_otp_challenge")
+}

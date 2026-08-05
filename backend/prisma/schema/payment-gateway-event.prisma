@@ -1,0 +1,21 @@
+model PaymentGatewayEvent {
+  id        String  @id @default(cuid())
+  paymentId String?
+
+  gateway         PaymentGateway
+  externalEventId String
+  eventType       String
+
+  status        WebhookEventStatus @default(RECEIVED)
+  failureReason String?            @db.Text
+  processedAt   DateTime?          @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([gateway, externalEventId])
+  @@index([paymentId])
+  @@index([status, createdAt])
+  @@map("payment_gateway_event")
+}

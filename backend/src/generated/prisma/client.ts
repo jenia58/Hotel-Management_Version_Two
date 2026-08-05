@@ -61,3 +61,43 @@ export type Account = Prisma.AccountModel
  * 
  */
 export type Verification = Prisma.VerificationModel
+/**
+ * Model Booking
+ * 
+ */
+export type Booking = Prisma.BookingModel
+/**
+ * Model Cancellation
+ * 
+ */
+export type Cancellation = Prisma.CancellationModel
+/**
+ * Model EmailLog
+ * 
+ */
+export type EmailLog = Prisma.EmailLogModel
+/**
+ * Model PaymentGatewayEvent
+ * 
+ */
+export type PaymentGatewayEvent = Prisma.PaymentGatewayEventModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model PhoneOtpChallenge
+ * 
+ */
+export type PhoneOtpChallenge = Prisma.PhoneOtpChallengeModel
+/**
+ * Model Refund
+ * 
+ */
+export type Refund = Prisma.RefundModel
+/**
+ * Model Room
+ * 
+ */
+export type Room = Prisma.RoomModel

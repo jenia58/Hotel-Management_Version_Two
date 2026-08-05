@@ -1,0 +1,30 @@
+model Room {
+  id          String @id @default(cuid())
+  roomNumber  String @unique
+  name        String
+  type        String
+  description String @db.Text
+
+  pricePerNight Decimal @db.Decimal(12, 2)
+  currency      String  @db.VarChar(3)
+
+  capacity  Int
+  beds      Int
+  amenities String[] @default([])
+
+  imageUrl      String?
+  imagePublicId String?
+
+  status RoomStatus @default(AVAILABLE)
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  bookings Booking[]
+
+  @@index([isDeleted, status, pricePerNight])
+  @@map("room")
+}
