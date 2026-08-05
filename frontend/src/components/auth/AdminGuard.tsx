@@ -1,6 +1,7 @@
 "use client";
 
 import { fetchBrowserApi } from "@/lib/api/api-browser";
+import { signOut } from "@/lib/auth-client";
 import { CurrentUserProfile } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,14 +13,20 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetchBrowserApi<{ success: true; message: string; data: CurrentUserProfile }>("/users/me")
-      .then((res) => {
+      .then(async (res) => {
         setProfile(res.data);
-        if (res.data.role !== "ADMIN" && res.data.role !== "SUPER_ADMIN") {
-          router.push("/");
+        if (res.data.role !== "ADMIN" || res.data.status !== "ACTIVE") {
+          if (res.data.status !== "ACTIVE") {
+            await signOut().catch(() => {});
+            router.replace("/login");
+          } else {
+            router.replace("/");
+          }
         }
       })
-      .catch(() => {
-        router.push("/login");
+      .catch(async () => {
+        await signOut().catch(() => {});
+        router.replace("/login");
       })
       .finally(() => {
         setLoading(false);
@@ -34,7 +41,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!profile || (profile.role !== "ADMIN" && profile.role !== "SUPER_ADMIN")) {
+  if (!profile || profile.role !== "ADMIN" || profile.status !== "ACTIVE") {
     return null;
   }
 

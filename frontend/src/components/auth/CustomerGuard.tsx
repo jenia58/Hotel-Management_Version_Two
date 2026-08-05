@@ -1,6 +1,7 @@
 "use client";
 
 import { fetchBrowserApi } from "@/lib/api/api-browser";
+import { signOut } from "@/lib/auth-client";
 import { CurrentUserProfile } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,16 +13,18 @@ export function CustomerGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetchBrowserApi<{ success: true; message: string; data: CurrentUserProfile }>("/users/me")
-      .then((res) => {
+      .then(async (res) => {
         setProfile(res.data);
-        if (res.data.role === "ADMIN" || res.data.role === "SUPER_ADMIN") {
-          router.push("/admin/bookings");
-        } else if (res.data.status !== "ACTIVE") {
-          router.push("/login");
+        if (res.data.role === "ADMIN" && res.data.status === "ACTIVE") {
+          router.replace("/admin/bookings");
+        } else if (res.data.role !== "USER" || res.data.status !== "ACTIVE") {
+          await signOut().catch(() => {});
+          router.replace("/login");
         }
       })
-      .catch(() => {
-        router.push("/login");
+      .catch(async () => {
+        await signOut().catch(() => {});
+        router.replace("/login");
       })
       .finally(() => {
         setLoading(false);
@@ -36,7 +39,7 @@ export function CustomerGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!profile || profile.role !== "CUSTOMER") {
+  if (!profile || profile.role !== "USER" || profile.status !== "ACTIVE") {
     return null;
   }
 

@@ -1,6 +1,8 @@
 "use client";
 
-import { signIn } from "@/lib/auth-client";
+import { signIn, signOut } from "@/lib/auth-client";
+import { fetchBrowserApi } from "@/lib/api/api-browser";
+import { CurrentUserProfile } from "@/types/user";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,11 +27,48 @@ export default function LoginPage() {
 
       if (res.error) {
         setError(res.error.message || "Invalid credentials");
-      } else {
-        router.push("/account/setup");
+        setLoading(false);
+        return;
       }
+
+      const profileResponse = await fetchBrowserApi<{
+        success: true;
+        message: string;
+        data: CurrentUserProfile;
+      }>("/users/me");
+
+      const profile = profileResponse.data;
+
+      if (profile.role === "ADMIN" && profile.status === "ACTIVE") {
+        router.replace("/admin/bookings");
+        return;
+      }
+
+      if (profile.status !== "ACTIVE") {
+        await signOut();
+        setError("Your account is not currently active.");
+        setLoading(false);
+        return;
+      }
+
+      if (
+        profile.role === "USER" &&
+        (!profile.phoneNumberVerified || !profile.identityConfigured)
+      ) {
+        router.replace("/account/setup");
+        return;
+      }
+
+      if (profile.role === "USER") {
+        router.replace("/rooms");
+        return;
+      }
+
+      await signOut();
+      setError("Your account role is not supported.");
     } catch {
-      setError("Failed to sign in. Please check your credentials.");
+      await signOut().catch(() => undefined);
+      setError("Unable to complete sign-in. Please try again.");
     } finally {
       setLoading(false);
     }

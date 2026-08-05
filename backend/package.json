@@ -5,6 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "seed:admin": "tsx src/scripts/seed-admin.ts",
     "typecheck": "tsc --noEmit",
     "build": "prisma validate --config=./prisma.config.ts && prisma generate --config=./prisma.config.ts && tsc --noEmit && tsup src/server.ts --format esm --out-dir dist --clean --target node22",
     "start": "node dist/server.js",
