@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useSession, signOut } from "@/lib/auth-client";
+import { signOut, useSession } from '@/lib/auth-client';
 import {
-  SquaresFour,
   Bed,
   CalendarCheck,
   Envelope,
-  Users,
-  SignOut,
   House,
+  SignOut,
+  SquaresFour,
+  Users,
   X,
-} from "@phosphor-icons/react";
+} from '@phosphor-icons/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
 interface AdminSidebarProps {
   mobileOpen?: boolean;
@@ -33,21 +33,21 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && mobileOpen && onCloseMobile) {
+      if (e.key === 'Escape' && mobileOpen && onCloseMobile) {
         onCloseMobile();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
   const links = [
-    { name: "Overview", href: "/admin/dashboard", icon: SquaresFour },
-    { name: "Rooms", href: "/admin/rooms", icon: Bed },
-    { name: "Bookings", href: "/admin/bookings", icon: CalendarCheck },
-    { name: "Email Logs", href: "/admin/email-logs", icon: Envelope },
-    { name: "Users", href: "/admin/users", icon: Users },
-    { name: "Website Home", href: "/", icon: House },
+    { name: 'Overview', href: '/admin/dashboard', icon: SquaresFour },
+    { name: 'Rooms', href: '/admin/rooms', icon: Bed },
+    { name: 'Bookings', href: '/admin/bookings', icon: CalendarCheck },
+    { name: 'Email Logs', href: '/admin/email-logs', icon: Envelope },
+    { name: 'Users', href: '/admin/users', icon: Users },
+    { name: 'Website Home', href: '/', icon: House },
   ];
 
   const sidebarContent = (
@@ -56,7 +56,9 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
         {/* Brand & Title */}
         <div className="pb-6 border-b border-white/10 flex items-center justify-between">
           <div>
-            <h1 className="font-serif text-2xl font-bold tracking-wide text-white">Lumière Grand</h1>
+            <h1 className="font-serif text-2xl font-bold tracking-wide text-white">
+              Lumière Grand
+            </h1>
             <div className="flex items-center gap-2 mt-1">
               <div className="w-4 h-px bg-primary" />
               <span className="text-[10px] tracking-[0.25em] uppercase text-warm-gray font-semibold">
@@ -86,11 +88,11 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
                 href={link.href}
                 className={`nav-link flex items-center gap-3.5 px-4 py-3 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
                   isActive
-                    ? "active text-primary bg-primary/10"
-                    : "text-white/70 hover:text-white hover:bg-white/5"
+                    ? 'active text-primary bg-primary/10'
+                    : 'text-white/70 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <Icon size={20} className={isActive ? "text-primary" : "text-white/60"} />
+                <Icon size={20} className={isActive ? 'text-primary' : 'text-white/60'} />
                 <span>{link.name}</span>
               </Link>
             );
@@ -102,12 +104,16 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
       <div className="pt-6 border-t border-white/10 space-y-4">
         <div className="glass-panel rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-neutral font-bold text-xs">
-              {session?.user.name?.charAt(0) || "A"}
+            <div className="w-9 h-9 rounded-full bg-linear-to-br from-primary to-accent flex items-center justify-center text-neutral font-bold text-xs">
+              {session?.user.name?.charAt(0) || 'A'}
             </div>
             <div className="overflow-hidden">
-              <p className="text-xs font-semibold text-white truncate">{session?.user.name || "Admin User"}</p>
-              <p className="text-[10px] text-warm-gray truncate">{session?.user.email || "admin@lumiere.com"}</p>
+              <p className="text-xs font-semibold text-white truncate">
+                {session?.user.name || 'Admin User'}
+              </p>
+              <p className="text-[10px] text-warm-gray truncate">
+                {session?.user.email || 'admin@lumiere.com'}
+              </p>
             </div>
           </div>
           <button
@@ -132,10 +138,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={onCloseMobile}
-          />
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onCloseMobile} />
           <aside className="relative w-64 h-full bg-neutral glass-panel flex flex-col z-10 shadow-2xl">
             {sidebarContent}
           </aside>

@@ -49,7 +49,7 @@ export function AdminHeader({ onToggleMobileMenu }: AdminHeaderProps) {
 
         <AdminNotificationPopover />
 
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-neutral font-bold text-xs">
+        <div className="w-8 h-8 rounded-full bg-linear-to-br from-primary to-accent flex items-center justify-center text-neutral font-bold text-xs">
           {session?.user.name?.charAt(0) || "A"}
         </div>
       </div>

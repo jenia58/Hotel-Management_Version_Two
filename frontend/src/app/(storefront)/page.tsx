@@ -35,7 +35,7 @@ export default async function HomePage() {
           <span className="inline-block px-5 py-1.5 rounded-full border border-primary/40 bg-neutral/60 backdrop-blur-md text-primary text-xs font-semibold tracking-widest uppercase">
             Timeless Heritage & Elegance
           </span>
-          
+
           <h1 className="font-serif text-4xl sm:text-6xl font-bold tracking-tight text-white leading-tight">
             <Typewriter />
           </h1>
@@ -52,7 +52,7 @@ export default async function HomePage() {
         {/* Scroll Indicator */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
           <span className="text-[10px] tracking-[0.3em] uppercase text-white/60">Scroll</span>
-          <div className="w-px h-8 bg-gradient-to-b from-primary to-transparent animate-pulse" />
+          <div className="w-px h-8 bg-linear-to-b from-primary to-transparent animate-pulse" />
         </div>
       </section>
 
@@ -66,11 +66,11 @@ export default async function HomePage() {
                 Sanctuary of Luxury
               </span>
             </div>
-            
+
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-neutral leading-tight">
               A Legacy of Hospitality, Reimagined for the Modern Connoisseur
             </h2>
-            
+
             <p className="text-warm-gray text-base leading-relaxed">
               Nestled in the heart of the historic district, Lumière Grand seamlessly marries architectural majesty with state-of-the-art luxury. Every room, corridor, and courtyard reflects centuries of grand tradition paired with contemporary warmth.
             </p>
@@ -159,7 +159,7 @@ export default async function HomePage() {
                 fill
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
                 <span className="text-primary text-xs uppercase tracking-widest mb-1">Gastronomy</span>
                 <h3 className="font-serif text-2xl font-bold text-white">Fine Dining Restaurant</h3>
               </div>
@@ -172,7 +172,7 @@ export default async function HomePage() {
                 fill
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
                 <span className="text-primary text-xs uppercase tracking-widest mb-1">Sanctuary</span>
                 <h3 className="font-serif text-2xl font-bold text-white">Spa & Wellness Haven</h3>
               </div>
@@ -185,7 +185,7 @@ export default async function HomePage() {
                 fill
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
                 <span className="text-primary text-xs uppercase tracking-widest mb-1">Leisure</span>
                 <h3 className="font-serif text-2xl font-bold text-white">Rooftop Infinity Pool</h3>
               </div>
