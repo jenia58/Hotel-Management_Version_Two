@@ -3,9 +3,14 @@ import { pathToFileURL } from "node:url";
 import app from "./app";
 import { envVars } from "./app/config/env";
 import { prisma } from "./app/config/prisma";
+import { closeMailer } from "./app/config/mailer";
+import {
+  startEmailDispatcher,
+  stopEmailDispatcher,
+} from "./app/modules/notification/notification.dispatcher";
 import { logger } from "./app/utils/logger";
 
-const SHUTDOWN_TIMEOUT_MS = 10_000;
+const SHUTDOWN_TIMEOUT_MS = 45_000;
 let activeServer: Server | undefined;
 let startupPromise: Promise<Server> | undefined;
 let shutdownPromise: Promise<void> | undefined;
@@ -42,6 +47,7 @@ export const startServer = async (): Promise<Server> => {
       activeServer = server;
       shutdownPromise = undefined;
       registerSignalHandlers();
+      startEmailDispatcher();
       logger.info("Server started", { port: envVars.PORT, environment: envVars.NODE_ENV });
       resolve(server);
     });
@@ -74,6 +80,8 @@ export const shutdownServer = async (reason = "manual"): Promise<void> => {
           server.close((error) => (error ? reject(error) : resolve()));
         });
       }
+      await stopEmailDispatcher({ timeoutMs: 35_000 });
+      closeMailer();
       await prisma.$disconnect();
       logger.info("Server stopped", { reason });
     } finally {

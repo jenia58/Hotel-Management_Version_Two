@@ -11,6 +11,9 @@ import {
 } from "./cancellation.error";
 import { initializeStripeRefund } from "../refund/refund-stripe.service";
 
+import { enqueueBookingEmail } from "../notification/notification.outbox";
+import { scheduleEmailDelivery } from "../notification/notification.dispatcher";
+
 // ─── Serializer ───────────────────────────────────────────────────────────────
 
 const serializeCancellationResponse = (
@@ -82,6 +85,7 @@ const cancelBooking = async (
       gatewayRefundId: string | null;
     } | null;
     paidPayment: { gatewayPaymentId: string | null } | null;
+    emailLogId: string | null;
   };
 
   try {
@@ -91,7 +95,7 @@ const cancelBooking = async (
           // ② Reload user — role USER, status ACTIVE
           const user = await tx.user.findUnique({
             where: { id: userId },
-            select: { id: true, role: true, status: true },
+            select: { id: true, role: true, status: true, email: true },
           });
           if (!user || user.role !== "USER" || user.status !== "ACTIVE") {
             throw bookingNotFoundError();
@@ -114,6 +118,7 @@ const cancelBooking = async (
             select: {
               id: true,
               bookingId: true,
+              cancelledBy: true,
               eligibleForRefund: true,
               refundPercentage: true,
               serviceFee: true,
@@ -137,6 +142,10 @@ const cancelBooking = async (
           });
 
           if (existingCancellation) {
+            if (existingCancellation.cancelledBy === "ADMIN") {
+              throw bookingNotCancellableError();
+            }
+
             const existingRefund = existingCancellation.refunds[0] ?? null;
             // Resolve paidPayment for potential Stripe resume
             let paidPaymentForResume: { gatewayPaymentId: string | null } | null = null;
@@ -151,10 +160,22 @@ const cancelBooking = async (
                 select: { gatewayPaymentId: true },
               });
             }
+
+            const unsentEmailLog = await tx.emailLog.findFirst({
+              where: {
+                bookingId: booking.id,
+                template: "BOOKING_CANCELLED",
+                status: { in: ["PENDING", "FAILED"] },
+              },
+              orderBy: { createdAt: "desc" },
+              select: { id: true },
+            });
+
             return {
               cancellation: existingCancellation,
               refund: existingRefund,
               paidPayment: paidPaymentForResume,
+              emailLogId: unsentEmailLog?.id ?? null,
             };
           }
 
@@ -275,12 +296,21 @@ const cancelBooking = async (
             });
           }
 
+          // ⑫ Enqueue BOOKING_CANCELLED transactional email
+          const emailLog = await enqueueBookingEmail(tx, {
+            userId,
+            bookingId: booking.id,
+            template: "BOOKING_CANCELLED",
+            recipient: user.email,
+          });
+
           return {
             cancellation,
             refund,
             paidPayment: paidPayment
               ? { gatewayPaymentId: paidPayment.gatewayPaymentId }
               : null,
+            emailLogId: emailLog.id,
           };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -289,16 +319,83 @@ const cancelBooking = async (
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const metaText = JSON.stringify(error.meta ?? {});
+      if (metaText.includes("bookingId") || error.message.includes("cancellation_bookingId_key")) {
+        const existingCancellation = await prisma.cancellation.findUnique({
+          where: { bookingId },
+          include: {
+            refunds: {
+              select: {
+                id: true,
+                cancellationId: true,
+                bookingId: true,
+                paymentId: true,
+                amount: true,
+                currency: true,
+                status: true,
+                processedAt: true,
+                gatewayRefundId: true,
+              },
+              take: 1,
+            },
+          },
+        });
+
+        if (!existingCancellation) throw error;
+
+        if (existingCancellation.cancelledBy === "ADMIN") {
+          throw bookingNotCancellableError();
+        }
+
+        const unsentEmailLog = await prisma.emailLog.findFirst({
+          where: {
+            bookingId,
+            template: "BOOKING_CANCELLED",
+            status: { in: ["PENDING", "FAILED"] },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { id: true },
+        });
+
+        const refund = existingCancellation.refunds[0] ?? null;
+        let paidPaymentForResume: { gatewayPaymentId: string | null } | null = null;
+        if (refund?.status === "PENDING" && refund.gatewayRefundId === null) {
+          const payment = await prisma.payment.findFirst({
+            where: {
+              bookingId,
+              gateway: "STRIPE",
+              paymentType: "DEPOSIT",
+              status: "PAID",
+            },
+            select: { gatewayPaymentId: true },
+          });
+          paidPaymentForResume = payment;
+        }
+
+        transactionResult = {
+          cancellation: existingCancellation,
+          refund,
+          paidPayment: paidPaymentForResume,
+          emailLogId: unsentEmailLog?.id ?? null,
+        };
+      } else {
+        throw error;
+      }
+    } else if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2034"
     ) {
       throw cancellationCreationConflictError();
+    } else {
+      throw error;
     }
-    throw error;
   }
 
-  const { cancellation, refund, paidPayment } = transactionResult;
+  const { cancellation, refund, paidPayment, emailLogId } = transactionResult;
 
-  // ⑫ Post-transaction: submit Stripe refund if a pending refund exists
+  // ⑬ Post-transaction: submit Stripe refund if a pending refund exists
   if (
     refund !== null &&
     refund.status === "PENDING" &&
@@ -326,6 +423,11 @@ const cancelBooking = async (
         gatewayRefundId: true,
       },
     });
+
+    if (emailLogId) {
+      scheduleEmailDelivery(emailLogId);
+    }
+
     if (refreshed) {
       return serializeCancellationResponse(
         cancellation.bookingId,
@@ -333,6 +435,10 @@ const cancelBooking = async (
         refreshed,
       );
     }
+  }
+
+  if (emailLogId) {
+    scheduleEmailDelivery(emailLogId);
   }
 
   return serializeCancellationResponse(cancellation.bookingId, cancellation, refund);

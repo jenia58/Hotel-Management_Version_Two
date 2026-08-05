@@ -28,6 +28,8 @@ import type {
   AdminRejectBookingResponse,
 } from "./admin-booking.interface";
 import { initializeStripeRefund, toAdminRefundState } from "../refund/refund-stripe.service";
+import { enqueueBookingEmail } from "../notification/notification.outbox";
+import { scheduleEmailDelivery } from "../notification/notification.dispatcher";
 
 // ─── Projections ─────────────────────────────────────────────────────────────
 
@@ -288,7 +290,7 @@ const approveBooking = async (
   const approvedAt = new Date();
 
   try {
-    return await runSerializable(async () => {
+    const { responseData, emailLogId } = await runSerializable(async () => {
       return await prisma.$transaction(
         async (tx) => {
           // ① Reload administrator and check role / status
@@ -334,6 +336,7 @@ const approveBooking = async (
               id: true,
               role: true,
               status: true,
+              email: true,
               phoneNumberVerified: true,
               nidHolderName: true,
               nidNumberEncrypted: true,
@@ -440,17 +443,32 @@ const approveBooking = async (
             throw bookingNotApprovableError();
           }
 
+          // ⑨ Enqueue BOOKING_CONFIRMED transactional email
+          const emailLog = await enqueueBookingEmail(tx, {
+            userId: customer.id,
+            bookingId: booking.id,
+            template: "BOOKING_CONFIRMED",
+            recipient: customer.email,
+          });
+
           return {
-            id: booking.id,
-            bookingStatus: BookingStatus.CONFIRMED,
-            paymentStatus: BookingStatus.PENDING as unknown as PaymentStatus, // keep type check happy
-            adminApprovedBy: adminId,
-            approvedAt: approvedAt.toISOString(),
+            responseData: {
+              id: booking.id,
+              bookingStatus: BookingStatus.CONFIRMED,
+              paymentStatus: BookingStatus.PENDING as unknown as PaymentStatus, // keep type check happy
+              adminApprovedBy: adminId,
+              approvedAt: approvedAt.toISOString(),
+            },
+            emailLogId: emailLog.id,
           };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
     }, 3);
+
+    scheduleEmailDelivery(emailLogId);
+
+    return responseData;
   } catch (error: any) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (isActiveBookingOverlapError(error)) {
@@ -489,6 +507,7 @@ const rejectBooking = async (
     paymentStatus: PaymentStatus;
     paidPayment: { id: string; gatewayPaymentId: string | null } | null;
     refundState: AdminRejectionRefundState;
+    emailLogId: string;
   };
 
   try {
@@ -510,9 +529,11 @@ const rejectBooking = async (
             where: { id: bookingId },
             select: {
               id: true,
+              userId: true,
               depositAmount: true,
               bookingStatus: true,
               paymentStatus: true,
+              user: { select: { email: true } },
             },
           });
 
@@ -650,12 +671,21 @@ const rejectBooking = async (
             }
           }
 
+          // ⑦ Enqueue BOOKING_CANCELLED transactional email
+          const emailLog = await enqueueBookingEmail(tx, {
+            userId: booking.userId,
+            bookingId: booking.id,
+            template: "BOOKING_CANCELLED",
+            recipient: booking.user.email,
+          });
+
           return {
             cancellation,
             refund,
             paymentStatus: booking.paymentStatus,
             paidPayment,
             refundState,
+            emailLogId: emailLog.id,
           };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -689,6 +719,19 @@ const rejectBooking = async (
 
         if (existingCancellation.cancelledBy === "USER") {
           throw bookingNotRejectableError();
+        }
+
+        const unsentEmailLog = await prisma.emailLog.findFirst({
+          where: {
+            bookingId,
+            template: "BOOKING_CANCELLED",
+            status: { in: ["PENDING", "FAILED"] },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { id: true },
+        });
+        if (unsentEmailLog) {
+          scheduleEmailDelivery(unsentEmailLog.id);
         }
 
         const refund = existingCancellation.refunds[0] ?? null;
@@ -768,7 +811,7 @@ const rejectBooking = async (
     throw error;
   }
 
-  const { cancellation, refund, paymentStatus, paidPayment, refundState } = transactionResult;
+  const { cancellation, refund, paymentStatus, paidPayment, refundState, emailLogId } = transactionResult;
 
   let finalRefundState: AdminRejectionRefundState = refundState;
   let serializedRefund = refund
@@ -808,6 +851,9 @@ const rejectBooking = async (
       };
     }
   }
+
+  // Schedule email delivery post-commit (after Stripe refund initialization is attempted)
+  scheduleEmailDelivery(emailLogId);
 
   return {
     id: bookingId,

@@ -24,6 +24,9 @@ import type {
   CreateBookingInput,
 } from "./booking.interface";
 
+import { enqueueBookingEmail } from "../notification/notification.outbox";
+import { scheduleEmailDelivery } from "../notification/notification.dispatcher";
+
 // ─── Projection ─────────────────────────────────────────────────────────────
 
 const bookingProjection = {
@@ -70,7 +73,7 @@ const serializeBooking = (raw: BookingRecord): BookingResponseData => ({
 // Order: exists → role USER → status ACTIVE → phone → identity.
 
 const assertBookingEligibleUser = (
-  user: BookingEligibilityUser | null,
+  user: (BookingEligibilityUser & { email?: string; name?: string }) | null,
 ): void => {
   if (!user) throw authenticationRequiredError();
   if (user.role !== "USER") throw insufficientPermissionsError();
@@ -96,7 +99,7 @@ const createBooking = async (
   );
 
   try {
-    return await runSerializable(async () => {
+    const { response, emailLogId } = await runSerializable(async () => {
       return await prisma.$transaction(
         async (tx) => {
           // ① Reload user — enforce full eligibility inside the transaction
@@ -106,6 +109,8 @@ const createBooking = async (
               id: true,
               role: true,
               status: true,
+              name: true,
+              email: true,
               phoneNumberVerified: true,
               nidHolderName: true,
               nidNumberEncrypted: true,
@@ -181,11 +186,27 @@ const createBooking = async (
             select: bookingProjection,
           });
 
-          return serializeBooking(booking);
+          // ⑪ Create transactional EmailLog inside the same transaction
+          const emailLog = await enqueueBookingEmail(tx, {
+            userId: user!.id,
+            bookingId: booking.id,
+            template: "BOOKING_REQUEST_RECEIVED",
+            recipient: user!.email,
+          });
+
+          return {
+            response: serializeBooking(booking),
+            emailLogId: emailLog.id,
+          };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
     }, BOOKING_POLICY.maximumSerializableAttempts);
+
+    // Trigger immediate delivery post-commit
+    scheduleEmailDelivery(emailLogId);
+
+    return response;
   } catch (error) {
     // Translate exhausted P2034 retries into a stable booking-conflict error.
     // AppError, P2002, P2004, pricing errors, and all others propagate unchanged.

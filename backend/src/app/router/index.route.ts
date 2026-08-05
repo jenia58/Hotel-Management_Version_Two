@@ -10,6 +10,7 @@ import cancellationRouter from "../modules/cancellation/cancellation.route";
 import paymentRouter from "../modules/payment/payment.route";
 import refundRouter from "../modules/refund/refund.route";
 import adminBookingRouter from "../modules/admin-booking/admin-booking.route";
+import notificationRouter from "../modules/notification/notification.route";
 
 type TModuleRoutes = {
   path: string;
@@ -30,6 +31,7 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/payments", route: paymentRouter },
   { path: "/refunds", route: refundRouter },
   { path: "/admin/bookings", route: adminBookingRouter },
+  { path: "/admin/email-logs", route: notificationRouter },
 ];
 
 moduleRouters.forEach((route) => router.use(route.path, route.route));
