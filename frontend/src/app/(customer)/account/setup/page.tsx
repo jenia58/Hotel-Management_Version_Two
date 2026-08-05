@@ -39,10 +39,12 @@ export default function AccountSetupPage() {
     setPhoneMessage(null);
     setPhoneLoading(true);
 
+    const cleanPhone = phoneNumber.replace(/[\s\-\(\)]/g, "");
+
     try {
       await fetchBrowserApi("/users/me/phone/send-otp", {
         method: "POST",
-        body: JSON.stringify({ phoneNumber }),
+        body: JSON.stringify({ phoneNumber: cleanPhone }),
       });
       setOtpSent(true);
       setPhoneMessage({ type: "success", text: "OTP code sent to your phone." });
@@ -58,10 +60,12 @@ export default function AccountSetupPage() {
     setPhoneMessage(null);
     setPhoneLoading(true);
 
+    const cleanPhone = phoneNumber.replace(/[\s\-\(\)]/g, "");
+
     try {
       await fetchBrowserApi("/users/me/phone/verify", {
         method: "POST",
-        body: JSON.stringify({ phoneNumber, code: otpCode }),
+        body: JSON.stringify({ phoneNumber: cleanPhone, code: otpCode }),
       });
       setPhoneMessage({ type: "success", text: "Phone number verified successfully!" });
       loadProfile();
@@ -80,7 +84,7 @@ export default function AccountSetupPage() {
     try {
       await fetchBrowserApi("/users/me/identity", {
         method: "PATCH",
-        body: JSON.stringify({ nidNumber, holderName }),
+        body: JSON.stringify({ nidNumber, nidHolderName: holderName }),
       });
       setNidMessage({ type: "success", text: "NID identity verified and configured successfully!" });
       loadProfile();
@@ -88,6 +92,18 @@ export default function AccountSetupPage() {
       setNidMessage({ type: "error", text: (err as Error).message || "NID verification failed." });
     } finally {
       setNidLoading(false);
+    }
+  };
+
+  const handleBypass = async () => {
+    setPhoneMessage(null);
+    setNidMessage(null);
+    try {
+      await fetchBrowserApi("/users/me/identity/bypass", { method: "POST" });
+      setPhoneMessage({ type: "success", text: "⚡ Test Mode: Phone & NID verification bypassed successfully!" });
+      loadProfile();
+    } catch (err: unknown) {
+      setPhoneMessage({ type: "error", text: (err as Error).message || "Failed to bypass verification." });
     }
   };
 
@@ -101,11 +117,22 @@ export default function AccountSetupPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-10 py-6">
-      <div className="border-b border-base-300 pb-6">
-        <h1 className="font-display text-3xl font-bold">Account Readiness & Identity Setup</h1>
-        <p className="text-sm text-base-content/70 mt-1">
-          Verify your phone number and National ID (NID) to unlock room bookings and reservations.
-        </p>
+      <div className="border-b border-base-300 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Account Readiness & Identity Setup</h1>
+          <p className="text-sm text-base-content/70 mt-1">
+            Verify your phone number and National ID (NID) to unlock room bookings and reservations.
+          </p>
+        </div>
+        {(!profile?.phoneNumberVerified || !profile?.identityConfigured) && (
+          <button
+            type="button"
+            onClick={handleBypass}
+            className="btn btn-warning btn-sm gap-2 font-semibold text-xs uppercase tracking-wider shadow-md shrink-0"
+          >
+            <span>⚡ Dev Test: One-Click Bypass</span>
+          </button>
+        )}
       </div>
 
       {/* Step 1: Phone Verification */}
@@ -131,18 +158,23 @@ export default function AccountSetupPage() {
         {!profile?.phoneNumberVerified ? (
           <div className="space-y-4">
             {!otpSent ? (
-              <form onSubmit={handleSendOtp} className="flex gap-3">
-                <input
-                  type="text"
-                  required
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="input input-bordered flex-1"
-                  placeholder="+1234567890"
-                />
-                <button type="submit" disabled={phoneLoading} className="btn btn-primary">
-                  {phoneLoading ? <span className="loading loading-spinner"></span> : "Send OTP Code"}
-                </button>
+              <form onSubmit={handleSendOtp} className="space-y-2">
+                <div className="flex gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    className="input input-bordered flex-1"
+                    placeholder="+8801933268979"
+                  />
+                  <button type="submit" disabled={phoneLoading} className="btn btn-primary">
+                    {phoneLoading ? <span className="loading loading-spinner"></span> : "Send OTP Code"}
+                  </button>
+                </div>
+                <p className="text-[11px] text-base-content/60">
+                  Enter in international format with country code (e.g. <code>+8801933268979</code> or <code>+14155552671</code>).
+                </p>
               </form>
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-4">

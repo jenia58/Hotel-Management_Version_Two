@@ -11,6 +11,8 @@ import paymentRouter from "../modules/payment/payment.route";
 import refundRouter from "../modules/refund/refund.route";
 import adminBookingRouter from "../modules/admin-booking/admin-booking.route";
 import notificationRouter from "../modules/notification/notification.route";
+import adminDashboardRouter from "../modules/admin-dashboard/admin-dashboard.route";
+import adminUserRouter from "../modules/admin-user/admin-user.route";
 
 type TModuleRoutes = {
   path: string;
@@ -32,6 +34,8 @@ const moduleRouters: TModuleRoutes[] = [
   { path: "/refunds", route: refundRouter },
   { path: "/admin/bookings", route: adminBookingRouter },
   { path: "/admin/email-logs", route: notificationRouter },
+  { path: "/admin/dashboard", route: adminDashboardRouter },
+  { path: "/admin/users", route: adminUserRouter },
 ];
 
 router.get('/', (_req, res) => {

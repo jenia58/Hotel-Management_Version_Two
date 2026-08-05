@@ -18,4 +18,14 @@ const updateIdentity: RequestHandler = catchAsync(async (req, res) => {
   });
 });
 
-export const IdentityController = { updateIdentity };
+const bypassVerification: RequestHandler = catchAsync(async (req, res) => {
+  if (!req.currentUser) throw new AppError(status.UNAUTHORIZED, "Authentication required");
+  const data = await IdentityService.bypassVerification(req.currentUser.id);
+  res.status(status.OK).json({
+    success: true,
+    message: "Identity and phone verification bypassed successfully for testing",
+    data,
+  });
+});
+
+export const IdentityController = { updateIdentity, bypassVerification };

@@ -6,6 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
+    "verify:images": "node scripts/verify-image-registry.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
   },

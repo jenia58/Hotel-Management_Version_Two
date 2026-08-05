@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -7,8 +7,10 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-const playfair = Playfair_Display({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-display",
 });
 
@@ -23,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="lumiere" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" data-theme="lumiere" className={`${inter.variable} ${cormorant.variable}`}>
       <body className="font-sans bg-base-100 text-base-content antialiased selection:bg-primary/20 selection:text-primary min-h-screen flex flex-col">
         {children}
       </body>

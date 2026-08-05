@@ -25,6 +25,9 @@ export class ApiError extends Error {
 
 export const normalizeApiError = (payload: unknown, status: number): ApiError => {
   const errPayload = payload as Partial<ApiErrorPayload>;
-  const message = errPayload?.message || `HTTP Request failed with status ${status}`;
+  let message = errPayload?.message || `HTTP Request failed with status ${status}`;
+  if (errPayload?.errorsSources && errPayload.errorsSources.length > 0) {
+    message = errPayload.errorsSources.map((s) => s.message).join(", ");
+  }
   return new ApiError(status, message, errPayload?.errorsSources);
 };
